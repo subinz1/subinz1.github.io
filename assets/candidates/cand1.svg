@@ -1,48 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <defs>
-    <linearGradient id="c1-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0e1526"/>
-      <stop offset="50%" stop-color="#070a12"/>
-      <stop offset="100%" stop-color="#020408"/>
-    </linearGradient>
-    <linearGradient id="c1-die" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#162238"/>
-      <stop offset="100%" stop-color="#090f1c"/>
-    </linearGradient>
-    <linearGradient id="c1-gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="50%" stop-color="#2dd4bf"/>
-      <stop offset="100%" stop-color="#34d399"/>
-    </linearGradient>
-    <filter id="c1-glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.7"/>
-    </filter>
-  </defs>
-
-  <rect width="128" height="128" rx="24" fill="url(#c1-bg)"/>
-  <rect x="1" y="1" width="126" height="126" rx="23" fill="none" stroke="#1e293b" stroke-width="1.5"/>
-  
-  <rect x="10" y="10" width="4" height="4" rx="1" fill="#38bdf8" opacity="0.6"/>
-  <rect x="18" y="10" width="4" height="4" rx="1" fill="#1e293b"/>
-  <rect x="106" y="10" width="4" height="4" rx="1" fill="#1e293b"/>
-  <rect x="114" y="10" width="4" height="4" rx="1" fill="#34d399" opacity="0.6"/>
-  <rect x="10" y="114" width="4" height="4" rx="1" fill="#1e293b"/>
-  <rect x="114" y="114" width="4" height="4" rx="1" fill="#38bdf8" opacity="0.6"/>
-
-  <text x="64" y="23" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="8.5" font-weight="700" letter-spacing="2.8" text-anchor="middle">SUBIN GEORGE</text>
-  <line x1="22" y1="28" x2="106" y2="28" stroke="#1e293b" stroke-width="1"/>
-
-  <rect x="22" y="33" width="84" height="62" rx="12" fill="url(#c1-die)" stroke="rgba(56, 189, 248, 0.35)" stroke-width="1.2" filter="url(#c1-glow)"/>
-
-  <line x1="22" y1="64" x2="106" y2="64" stroke="rgba(255, 255, 255, 0.04)" stroke-width="1"/>
-  <line x1="64" y1="33" x2="64" y2="95" stroke="rgba(255, 255, 255, 0.04)" stroke-width="1"/>
-
-  <path d="M 54 45 L 40 45 C 33 45 29 49 29 55 C 29 60 33 63 38 64 L 46 66 C 51 67 55 70 55 76 C 55 82 51 86 44 86 L 30 86" 
-        fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <path d="M 93 54 C 90 48 83 45 74 45 C 64 45 59 52 59 65 C 59 78 65 86 75 86 C 85 86 93 80 93 72 L 93 66 L 75 66" 
-        fill="none" stroke="url(#c1-gold)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-
-  <line x1="22" y1="102" x2="106" y2="102" stroke="#1e293b" stroke-width="1"/>
-  <text x="64" y="114" fill="#2dd4bf" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7" font-weight="700" letter-spacing="2" text-anchor="middle">PYTORCH · AI PLATFORM</text>
+  <rect width="128" height="128" rx="20" fill="#0b0f17"/>
+  <g transform="translate(18, 26)">
+    <path d="M 44 14 C 44 6 36 0 22 0 C 10 0 2 6 2 14 C 2 21 8 26 18 29 L 26 31 C 36 34 42 39 42 48 C 42 58 34 64 22 64 C 8 64 0 57 0 46" 
+          fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="56" y1="64" x2="80" y2="0" stroke="#2dd4bf" stroke-width="11" stroke-linecap="round"/>
+  </g>
 </svg>
