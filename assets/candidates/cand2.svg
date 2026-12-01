@@ -1,9 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <rect width="128" height="128" rx="22" fill="#0b0f17"/>
-  <g transform="translate(16, 28)">
-    <path d="M 38 0 L 14 0 C 6 0 0 6 0 14 L 0 20 C 0 28 6 34 14 34 L 26 34 C 34 34 40 40 40 48 L 40 58 C 40 66 34 72 26 72 L 2 72" 
-          fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 96 18 L 96 8 C 96 3 92 0 86 0 L 68 0 C 58 0 54 8 54 18 L 54 54 C 54 64 58 72 68 72 L 86 72 C 92 72 96 68 96 60 L 96 36 L 72 36" 
-          fill="none" stroke="#2dd4bf" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(21, 32)">
+    <path d="M 84 14 C 80 4 70 0 54 0 C 36 0 28 14 28 32 C 28 50 36 64 54 64 C 72 64 84 52 84 38 L 84 32 L 56 32" 
+          fill="none" stroke="#2dd4bf" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 40 12 C 40 4 31 0 19 0 C 8 0 0 5 0 13 C 0 21 6 26 16 28 L 24 30 C 33 33 40 38 40 48 C 40 57 31 64 19 64 C 8 64 0 56 0 46" 
+          fill="none" stroke="#0b0f17" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 40 12 C 40 4 31 0 19 0 C 8 0 0 5 0 13 C 0 21 6 26 16 28 L 24 30 C 33 33 40 38 40 48 C 40 57 31 64 19 64 C 8 64 0 56 0 46" 
+          fill="none" stroke="#ffffff" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>
