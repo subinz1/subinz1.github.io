@@ -1,15 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <rect width="128" height="128" rx="22" fill="#0b0f17"/>
-  <g transform="translate(22, 24)">
-    <rect x="0" y="0" width="36" height="10" rx="3" fill="#ffffff"/>
-    <rect x="0" y="15" width="12" height="18" rx="3" fill="#ffffff"/>
-    <rect x="0" y="36" width="36" height="10" rx="3" fill="#ffffff"/>
-    <rect x="24" y="49" width="12" height="18" rx="3" fill="#ffffff"/>
-    <rect x="0" y="70" width="36" height="10" rx="3" fill="#ffffff"/>
-    <rect x="48" y="0" width="38" height="10" rx="3" fill="#2dd4bf"/>
-    <rect x="48" y="15" width="12" height="50" rx="3" fill="#2dd4bf"/>
-    <rect x="48" y="70" width="38" height="10" rx="3" fill="#2dd4bf"/>
-    <rect x="74" y="36" width="12" height="30" rx="3" fill="#2dd4bf"/>
-    <rect x="62" y="36" width="20" height="10" rx="3" fill="#2dd4bf"/>
+  <g transform="translate(24, 20)">
+    <polygon points="40,6 74,24 40,42 6,24" fill="#ffffff"/>
+    <polygon points="6,24 40,42 40,78 6,60" fill="#2dd4bf"/>
+    <polygon points="74,24 74,60 40,78 40,42" fill="#1e293b"/>
+    <circle cx="40" cy="42" r="3.5" fill="#38bdf8"/>
   </g>
 </svg>
