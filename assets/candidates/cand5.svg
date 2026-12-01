@@ -1,10 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <rect width="128" height="128" rx="22" fill="#0b0f17"/>
-  <g transform="translate(18, 31)">
-    <path d="M 90 16 C 86 5 76 0 60 0 C 42 0 34 14 34 33 C 34 52 42 66 60 66 C 78 66 90 54 90 40 L 90 33 L 60 33" 
-          fill="none" stroke="#2dd4bf" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 38 12 C 38 4 30 0 18 0 C 8 0 0 5 0 13 C 0 21 6 26 15 28 L 23 30 C 32 33 38 38 38 47 C 38 56 30 64 18 64 C 7 64 0 56 0 46" 
-          fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="38" y1="62" x2="52" y2="4" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+  <rect width="128" height="128" rx="24" fill="#090d16"/>
+  <g transform="translate(24, 22)">
+    <circle cx="40" cy="6" r="6" fill="#ffffff"/>
+    <path d="M 40 16 L 16 82" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round"/>
+    <path d="M 40 16 L 64 82" stroke="#2dd4bf" stroke-width="7.5" stroke-linecap="round"/>
+    <path d="M 22 34 C 28 28 34 26 40 26 C 46 26 52 30 52 38 C 52 48 34 52 34 62 C 34 68 40 72 48 72" 
+          fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+    <line x1="38" y1="54" x2="68" y2="54" stroke="#2dd4bf" stroke-width="6.5" stroke-linecap="round"/>
   </g>
 </svg>
