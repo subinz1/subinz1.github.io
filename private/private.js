@@ -1,65 +1,95 @@
 const root = document.documentElement;
 const storedTheme = localStorage.getItem("theme");
 const prefersLight = window.matchMedia("(prefers-color-scheme: light)");
-const auth = window.PORTFOLIO_AUTH || {};
-const driveApiBase = "https://www.googleapis.com/drive/v3";
-const folderMimeType = "application/vnd.google-apps.folder";
-const googleWorkspaceExports = {
-  "application/vnd.google-apps.document": {
-    extension: ".pdf",
-    mimeType: "application/pdf",
-  },
-  "application/vnd.google-apps.presentation": {
-    extension: ".pptx",
-    mimeType:
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-  },
-  "application/vnd.google-apps.spreadsheet": {
-    extension: ".xlsx",
-    mimeType:
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  },
-};
-const fileList = document.querySelector("[data-private-files]");
-const fileStatus = document.querySelector("[data-file-status]");
-const fileCount = document.querySelector("[data-file-count]");
-const folderTitle = document.querySelector("[data-current-folder]");
-const folderNav = document.querySelector("[data-folder-nav]");
-const pdfPreview = document.querySelector("[data-pdf-preview]");
-const pdfTitle = document.querySelector("[data-pdf-title]");
-const pdfFrame = document.querySelector("[data-pdf-frame]");
-let folderPath = [];
-let previewObjectUrl;
 
 function setTheme(theme) {
   root.dataset.theme = theme;
   localStorage.setItem("theme", theme);
 }
 
-function accessToken() {
-  return sessionStorage.getItem("portfolio-google-access-token");
+setTheme(storedTheme || (prefersLight.matches ? "light" : "dark"));
+document.querySelector(".theme-toggle")?.addEventListener("click", () => {
+  setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+});
+
+// Authentication check
+const sessionStr = sessionStorage.getItem("subin_vault_session");
+const masterKey = sessionStorage.getItem("subin_vault_key");
+
+if (!sessionStr || !masterKey) {
+  signOut();
 }
 
-function accessExpired() {
-  return Number(sessionStorage.getItem("portfolio-google-access-expires-at")) <= Date.now() + 30_000;
-}
-
-function configured() {
-  return [auth.googleClientId, auth.driveFolderId].every(
-    (value) => typeof value === "string" && value.length > 0
-  );
-}
-
-function currentFolder() {
-  return folderPath.at(-1);
+let session = {};
+try {
+  session = JSON.parse(sessionStr);
+  if (!session.active || !session.token || !session.repo) {
+    signOut();
+  }
+} catch (e) {
+  signOut();
 }
 
 function signOut() {
-  sessionStorage.removeItem("portfolio-google-access-token");
-  sessionStorage.removeItem("portfolio-google-access-expires-at");
-  sessionStorage.removeItem("portfolio-google-identity-verified");
+  sessionStorage.removeItem("subin_vault_session");
+  sessionStorage.removeItem("subin_vault_key");
   window.location.assign("../login/");
 }
+
+document.querySelector("[data-logout]")?.addEventListener("click", signOut);
+
+// Inactivity Auto-Lock Timer (15 minutes)
+let lastActivity = Date.now();
+const inactivityLimitMs = 15 * 60 * 1000;
+const timerEl = document.getElementById("vault-timer");
+
+function resetInactivity() {
+  lastActivity = Date.now();
+}
+
+["mousemove", "mousedown", "keydown", "touchstart", "scroll"].forEach((evt) => {
+  window.addEventListener(evt, resetInactivity, { passive: true });
+});
+
+setInterval(() => {
+  const elapsed = Date.now() - lastActivity;
+  const remainingMs = Math.max(0, inactivityLimitMs - elapsed);
+  if (remainingMs <= 0) {
+    signOut();
+    return;
+  }
+  const totalSec = Math.floor(remainingMs / 1000);
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  if (timerEl) {
+    timerEl.textContent = `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+  }
+}, 1000);
+
+// UI Elements
+const fileList = document.querySelector("[data-private-files]");
+const fileStatus = document.querySelector("[data-file-status]");
+const fileCount = document.querySelector("[data-file-count]");
+const statCount = document.getElementById("stat-file-count");
+const statSize = document.getElementById("stat-storage-size");
+const statSync = document.getElementById("stat-sync-status");
+const dropzone = document.getElementById("vault-dropzone");
+const fileInput = document.getElementById("vault-file-input");
+const uploadProgress = document.getElementById("vault-upload-progress");
+const searchInput = document.getElementById("vault-search");
+const refreshBtn = document.getElementById("vault-refresh-btn");
+
+// Modal Elements
+const modal = document.getElementById("vault-modal");
+const modalTitle = document.getElementById("modal-file-title");
+const modalMeta = document.getElementById("modal-file-meta");
+const modalBody = document.getElementById("modal-body");
+const modalClose = document.getElementById("modal-close-btn");
+const modalDownload = document.getElementById("modal-download-btn");
+
+let loadedFiles = [];
+let currentPreviewBlobUrl = null;
+let currentPreviewFile = null;
 
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -67,291 +97,427 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-function safeFileName(value) {
-  const name = value.replaceAll(/[^a-zA-Z0-9._-]/g, "_").replace(/^\.+/, "");
-  return name || "download";
+function formatDate(isoStr) {
+  if (!isoStr) return "Unknown";
+  try {
+    return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(isoStr));
+  } catch (e) {
+    return isoStr;
+  }
 }
 
-function fileNameForExport(name, extension) {
-  const safeName = safeFileName(name);
-  return safeName.toLowerCase().endsWith(extension) ? safeName : `${safeName}${extension}`;
+function getFileIcon(mime, name) {
+  if (mime?.startsWith("image/")) return "🖼️";
+  if (mime === "application/pdf" || name?.endsWith(".pdf")) return "📄";
+  if (mime?.startsWith("text/") || name?.match(/\\.(txt|md|js|ts|py|json|html|css|yaml|yml|sh|c|cpp)$/i)) return "💻";
+  if (mime?.startsWith("audio/")) return "🎵";
+  if (mime?.startsWith("video/")) return "🎬";
+  if (mime?.includes("zip") || mime?.includes("tar") || mime?.includes("compressed") || name?.match(/\\.(zip|tar|gz|7z)$/i)) return "📦";
+  return "📁";
 }
 
-function previewable(file) {
-  return file.mimeType === "application/pdf";
+function setProgress(msg) {
+  if (!uploadProgress) return;
+  if (!msg) {
+    uploadProgress.style.display = "none";
+    uploadProgress.textContent = "";
+  } else {
+    uploadProgress.style.display = "block";
+    uploadProgress.textContent = msg;
+  }
 }
 
-function closePreview() {
-  if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
-  previewObjectUrl = undefined;
-  pdfFrame.removeAttribute("src");
-  pdfPreview.hidden = true;
-}
-
-function formatUpdated(value) {
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(value));
-}
-
-async function driveFetch(url) {
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${accessToken()}` },
+async function githubApi(endpoint, options = {}) {
+  const headers = {
+    Authorization: `Bearer ${session.token}`,
+    Accept: "application/vnd.github.v3+json",
+    ...(options.headers || {})
+  };
+  const cleanEndpoint = endpoint.startsWith("/") ? endpoint.slice(1) : endpoint;
+  const response = await fetch(`https://api.github.com/repos/${session.repo}/${cleanEndpoint}`, {
+    ...options,
+    headers
   });
-  if (response.status === 401) {
+  if (response.status === 401 || response.status === 403) {
     signOut();
-    throw new Error("Google access expired. Sign in again to continue.");
+    throw new Error("GitHub authorization expired or token revoked.");
   }
   return response;
 }
 
-function renderNavigation() {
-  folderNav.replaceChildren();
-  if (folderPath.length > 1) {
-    const up = document.createElement("button");
-    up.type = "button";
-    up.textContent = "← Up";
-    up.addEventListener("click", () => {
-      folderPath = folderPath.slice(0, -1);
-      loadFolder();
-    });
-    folderNav.append(up);
+async function listVault() {
+  fileStatus.textContent = "Loading encrypted vault from GitHub…";
+  fileStatus.style.display = "block";
+  statSync.textContent = "Syncing…";
 
-    const separator = document.createElement("span");
-    separator.className = "file-browser__separator";
-    separator.textContent = "/";
-    folderNav.append(separator);
-  }
+  try {
+    const folder = session.folder || "vault";
+    const resp = await githubApi(`contents/${folder}`);
 
-  folderPath.forEach((folder, index) => {
-    if (index > 0) {
-      const separator = document.createElement("span");
-      separator.className = "file-browser__separator";
-      separator.textContent = "/";
-      folderNav.append(separator);
+    if (resp.status === 404) {
+      loadedFiles = [];
+      renderFiles([]);
+      fileStatus.textContent = "Vault is empty. Upload your first private file!";
+      statSync.textContent = "Synced";
+      return;
     }
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = folder.name;
-    button.disabled = index === folderPath.length - 1;
-    button.addEventListener("click", () => {
-      folderPath = folderPath.slice(0, index + 1);
-      loadFolder();
-    });
-    folderNav.append(button);
-  });
-}
+    if (!resp.ok) {
+      throw new Error(`Failed to load vault folder (${resp.status})`);
+    }
 
-function renderItems(items) {
-  fileList.replaceChildren();
-  fileCount.textContent = String(items.length);
-  folderTitle.textContent = currentFolder().name;
-  renderNavigation();
+    const items = await resp.json();
+    const encFiles = items.filter((f) => f.name.endsWith(".enc.json") && f.type === "file");
 
-  if (items.length === 0) {
-    fileStatus.textContent = "This folder is empty.";
-    return;
-  }
-
-  fileStatus.textContent = "";
-  items.forEach((item) => {
-    const isFolder = item.mimeType === folderMimeType;
-    const row = document.createElement("li");
-    const details = document.createElement("div");
-    const name = document.createElement("strong");
-    const meta = document.createElement("small");
-    const actions = document.createElement("div");
-    const download = document.createElement("button");
-
-    name.textContent = item.name;
-    meta.textContent = isFolder
-      ? `Folder · updated ${formatUpdated(item.updated)}`
-      : `${formatBytes(item.size)} · updated ${formatUpdated(item.updated)}`;
-    actions.className = "private-file-actions";
-    download.className = "button button-quiet";
-    download.type = "button";
-    download.textContent = isFolder ? "Open folder →" : "Download ↘";
-    download.addEventListener("click", () => {
-      if (isFolder) {
-        folderPath = [...folderPath, { id: item.id, name: item.name }];
-        loadFolder();
-        return;
+    const fileRecords = [];
+    for (const f of encFiles) {
+      try {
+        const fileContentResp = await fetch(f.download_url, {
+          headers: { Authorization: `Bearer ${session.token}` }
+        });
+        if (fileContentResp.ok) {
+          const encRecord = await fileContentResp.json();
+          fileRecords.push({
+            ...encRecord,
+            sha: f.sha,
+            path: f.path,
+            downloadUrl: f.download_url
+          });
+        }
+      } catch (err) {
+        console.warn("Could not read file record:", f.name, err);
       }
-      downloadFile(item, download);
-    });
-
-    if (!isFolder && previewable(item)) {
-      const preview = document.createElement("button");
-      preview.className = "button button-quiet";
-      preview.type = "button";
-      preview.textContent = "Preview";
-      preview.addEventListener("click", () => previewPdf(item, preview));
-      actions.append(preview);
     }
 
-    details.append(name, meta);
-    actions.append(download);
-    row.append(details, actions);
-    fileList.append(row);
+    loadedFiles = fileRecords.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+    renderFiles(loadedFiles);
+    statSync.textContent = "Synced";
+  } catch (err) {
+    fileStatus.textContent = `❌ ${err.message || "Failed to load files"}`;
+    statSync.textContent = "Error";
+  }
+}
+
+function renderFiles(files) {
+  fileList.replaceChildren();
+  const query = (searchInput?.value || "").toLowerCase().trim();
+  const filtered = query ? files.filter((f) => f.name.toLowerCase().includes(query)) : files;
+
+  const countStr = String(files.length);
+  fileCount.textContent = countStr;
+  statCount.textContent = countStr;
+
+  const totalBytes = files.reduce((acc, f) => acc + (f.size || 0), 0);
+  statSize.textContent = formatBytes(totalBytes);
+
+  if (files.length === 0) {
+    fileStatus.textContent = "Your vault is empty. Drag and drop or browse files to store them securely.";
+    fileStatus.style.display = "block";
+    return;
+  }
+
+  if (filtered.length === 0) {
+    fileStatus.textContent = `No files matching "${query}".`;
+    fileStatus.style.display = "block";
+    return;
+  }
+
+  fileStatus.style.display = "none";
+
+  filtered.forEach((file) => {
+    const li = document.createElement("li");
+    const icon = getFileIcon(file.mimeType, file.name);
+
+    const infoDiv = document.createElement("div");
+    infoDiv.style.display = "flex";
+    infoDiv.style.alignItems = "center";
+    infoDiv.style.gap = "0.75rem";
+    infoDiv.style.minWidth = "0";
+
+    const iconSpan = document.createElement("span");
+    iconSpan.style.fontSize = "1.5rem";
+    iconSpan.textContent = icon;
+
+    const textDiv = document.createElement("div");
+    textDiv.style.minWidth = "0";
+
+    const nameStrong = document.createElement("strong");
+    nameStrong.textContent = file.name;
+    nameStrong.style.wordBreak = "break-all";
+
+    const metaSmall = document.createElement("small");
+    metaSmall.textContent = `${formatBytes(file.size)} · ${formatDate(file.updatedAt)} · `;
+    const badge = document.createElement("span");
+    badge.className = "vault-file-badge";
+    badge.textContent = "AES-256";
+    metaSmall.append(badge);
+
+    textDiv.append(nameStrong, metaSmall);
+    infoDiv.append(iconSpan, textDiv);
+
+    const actionsDiv = document.createElement("div");
+    actionsDiv.className = "private-file-actions";
+
+    const isPreviewable = file.mimeType === "application/pdf" ||
+      file.mimeType?.startsWith("image/") ||
+      file.mimeType?.startsWith("text/") ||
+      file.name?.match(/\\.(txt|md|js|ts|py|json|html|css|yaml|yml|sh|c|cpp|svg)$/i);
+
+    if (isPreviewable) {
+      const previewBtn = document.createElement("button");
+      previewBtn.className = "button button-quiet";
+      previewBtn.type = "button";
+      previewBtn.textContent = "Preview";
+      previewBtn.addEventListener("click", () => previewVaultFile(file, previewBtn));
+      actionsDiv.append(previewBtn);
+    }
+
+    const downloadBtn = document.createElement("button");
+    downloadBtn.className = "button button-quiet";
+    downloadBtn.type = "button";
+    downloadBtn.textContent = "Download ↘";
+    downloadBtn.addEventListener("click", () => downloadVaultFile(file, downloadBtn));
+    actionsDiv.append(downloadBtn);
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "button button-quiet";
+    deleteBtn.type = "button";
+    deleteBtn.style.color = "#f87171";
+    deleteBtn.textContent = "Delete";
+    deleteBtn.addEventListener("click", () => deleteVaultFile(file, deleteBtn));
+    actionsDiv.append(deleteBtn);
+
+    li.append(infoDiv, actionsDiv);
+    fileList.append(li);
   });
 }
 
-async function listFolder(folderId) {
-  const url = new URL(`${driveApiBase}/files`);
-  url.searchParams.set("q", `'${folderId}' in parents and trashed = false`);
-  url.searchParams.set("fields", "files(id,name,size,createdTime,modifiedTime,mimeType)");
-  url.searchParams.set("orderBy", "modifiedTime desc");
-  url.searchParams.set("pageSize", "1000");
-  url.searchParams.set("supportsAllDrives", "true");
-  url.searchParams.set("includeItemsFromAllDrives", "true");
+searchInput?.addEventListener("input", () => renderFiles(loadedFiles));
+refreshBtn?.addEventListener("click", () => listVault());
 
-  const response = await driveFetch(url);
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || !Array.isArray(payload?.files)) {
-    throw new Error("Google Drive could not load this folder.");
-  }
-  return payload.files
-    .map((item) => ({
-      id: item.id,
-      name: item.name,
-      size: Number(item.size) || 0,
-      updated: item.modifiedTime || item.createdTime,
-      mimeType: item.mimeType,
-    }))
-    .sort((first, second) => {
-      const firstIsFolder = first.mimeType === folderMimeType;
-      const secondIsFolder = second.mimeType === folderMimeType;
-      if (firstIsFolder !== secondIsFolder) return firstIsFolder ? -1 : 1;
-      return first.name.localeCompare(second.name);
-    });
-}
-
-async function fileMetadata(fileId) {
-  const url = new URL(`${driveApiBase}/files/${encodeURIComponent(fileId)}`);
-  url.searchParams.set("fields", "id,name,mimeType,parents");
-  url.searchParams.set("supportsAllDrives", "true");
-
-  const response = await driveFetch(url);
-  const metadata = await response.json().catch(() => null);
-  if (!response.ok || !metadata?.parents?.includes(currentFolder().id)) {
-    throw new Error("The file is no longer available in this folder.");
-  }
-  return metadata;
-}
-
-async function fileResponse(metadata) {
-  const exportFormat = googleWorkspaceExports[metadata.mimeType];
-  if (metadata.mimeType?.startsWith("application/vnd.google-apps.") && !exportFormat) {
-    throw new Error("This Google Workspace file type cannot be downloaded.");
-  }
-
-  const url = new URL(
-    exportFormat
-      ? `${driveApiBase}/files/${encodeURIComponent(metadata.id)}/export`
-      : `${driveApiBase}/files/${encodeURIComponent(metadata.id)}`
+// Decryption Helper
+async function decryptFilePayload(fileRecord) {
+  if (!window.VaultCrypto) throw new Error("Cryptographic engine not loaded.");
+  const plainBytes = await VaultCrypto.decryptBytes(
+    fileRecord.ciphertext,
+    fileRecord.salt,
+    fileRecord.iv,
+    masterKey
   );
-  if (exportFormat) {
-    url.searchParams.set("mimeType", exportFormat.mimeType);
-  } else {
-    url.searchParams.set("alt", "media");
-  }
-  url.searchParams.set("supportsAllDrives", "true");
-
-  const response = await driveFetch(url);
-  if (!response.ok) throw new Error("The file is no longer available.");
-  return { exportFormat, response };
+  return new Blob([plainBytes], { type: fileRecord.mimeType || "application/octet-stream" });
 }
 
-async function previewPdf(file, button) {
-  button.disabled = true;
-  const originalLabel = button.textContent;
-  button.textContent = "Loading…";
+// Download File
+async function downloadVaultFile(file, btn) {
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Decrypting…";
 
   try {
-    const metadata = await fileMetadata(file.id);
-    if (!previewable(metadata)) throw new Error("Only PDF files can be previewed.");
-
-    const { response } = await fileResponse(metadata);
-    closePreview();
-    previewObjectUrl = URL.createObjectURL(await response.blob());
-    pdfTitle.textContent = metadata.name;
-    pdfFrame.src = previewObjectUrl;
-    pdfPreview.hidden = false;
-    pdfPreview.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  } catch (error) {
-    fileStatus.textContent =
-      error instanceof Error ? error.message : "Unable to preview this PDF.";
+    const blob = await decryptFilePayload(file);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (err) {
+    alert(`Decryption failed: ${err.message}`);
   } finally {
-    button.disabled = false;
-    button.textContent = originalLabel;
+    btn.disabled = false;
+    btn.textContent = origText;
   }
 }
 
-async function downloadFile(file, button) {
-  button.disabled = true;
-  const originalLabel = button.textContent;
-  button.textContent = "Preparing…";
+// Preview File
+async function previewVaultFile(file, btn) {
+  const origText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Decrypting…";
 
   try {
-    const metadata = await fileMetadata(file.id);
-    const { exportFormat, response } = await fileResponse(metadata);
+    if (currentPreviewBlobUrl) {
+      URL.revokeObjectURL(currentPreviewBlobUrl);
+      currentPreviewBlobUrl = null;
+    }
 
-    const blob = await response.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = objectUrl;
-    link.download = exportFormat
-      ? fileNameForExport(metadata.name, exportFormat.extension)
-      : safeFileName(metadata.name);
-    link.click();
-    URL.revokeObjectURL(objectUrl);
-  } catch (error) {
-    fileStatus.textContent =
-      error instanceof Error ? error.message : "Unable to download this file.";
+    const blob = await decryptFilePayload(file);
+    currentPreviewBlobUrl = URL.createObjectURL(blob);
+    currentPreviewFile = file;
+
+    modalTitle.textContent = file.name;
+    modalMeta.textContent = `${formatBytes(file.size)} · ${file.mimeType}`;
+    modalBody.replaceChildren();
+
+    if (file.mimeType === "application/pdf" || file.name.endsWith(".pdf")) {
+      const iframe = document.createElement("iframe");
+      iframe.src = currentPreviewBlobUrl;
+      modalBody.append(iframe);
+    } else if (file.mimeType?.startsWith("image/")) {
+      const img = document.createElement("img");
+      img.src = currentPreviewBlobUrl;
+      img.alt = file.name;
+      modalBody.append(img);
+    } else {
+      const text = await blob.text();
+      const pre = document.createElement("pre");
+      pre.textContent = text;
+      modalBody.append(pre);
+    }
+
+    modal.classList.add("is-open");
+  } catch (err) {
+    alert(`Could not preview file: ${err.message}`);
   } finally {
-    button.disabled = false;
-    button.textContent = originalLabel;
+    btn.disabled = false;
+    btn.textContent = origText;
   }
 }
 
-async function loadFolder() {
-  closePreview();
-  fileStatus.textContent = "Loading…";
-  fileList.replaceChildren();
-  fileCount.textContent = "—";
-  folderTitle.textContent = currentFolder().name;
-  renderNavigation();
-
-  try {
-    renderItems(await listFolder(currentFolder().id));
-  } catch (error) {
-    fileStatus.textContent =
-      error instanceof Error ? error.message : "Unable to load this folder.";
+function closeModal() {
+  modal.classList.remove("is-open");
+  if (currentPreviewBlobUrl) {
+    URL.revokeObjectURL(currentPreviewBlobUrl);
+    currentPreviewBlobUrl = null;
   }
+  currentPreviewFile = null;
 }
 
-function initializeWorkspace() {
-  if (!configured()) {
-    fileStatus.textContent = "Google access is not configured yet.";
-    return;
-  }
-  if (!accessToken() || accessExpired()) {
-    signOut();
-    return;
-  }
-  if (sessionStorage.getItem("portfolio-google-identity-verified") !== "true") {
-    signOut();
-    return;
-  }
-
-  folderPath = [{ id: auth.driveFolderId, name: "Portfolio Private Files" }];
-  loadFolder();
-}
-
-setTheme(storedTheme || (prefersLight.matches ? "light" : "dark"));
-document.querySelector(".theme-toggle").addEventListener("click", () => {
-  setTheme(root.dataset.theme === "dark" ? "light" : "dark");
+modalClose?.addEventListener("click", closeModal);
+modal?.addEventListener("click", (e) => {
+  if (e.target === modal) closeModal();
 });
-document.querySelector("[data-logout]").addEventListener("click", signOut);
-document.querySelector("[data-pdf-close]").addEventListener("click", closePreview);
-window.addEventListener("pagehide", closePreview);
-initializeWorkspace();
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal();
+});
+
+modalDownload?.addEventListener("click", () => {
+  if (!currentPreviewFile || !currentPreviewBlobUrl) return;
+  const a = document.createElement("a");
+  a.href = currentPreviewBlobUrl;
+  a.download = currentPreviewFile.name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+});
+
+// Delete File
+async function deleteVaultFile(file, btn) {
+  if (!confirm(`Permanently delete \"${file.name}\" from your private cloud vault?`)) {
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Deleting…";
+
+  try {
+    const resp = await githubApi(file.path, {
+      method: "DELETE",
+      body: JSON.stringify({
+        message: `vault: delete encrypted ${file.name}`,
+        sha: file.sha
+      })
+    });
+
+    if (!resp.ok) {
+      throw new Error(`GitHub delete failed (${resp.status})`);
+    }
+
+    loadedFiles = loadedFiles.filter((f) => f.id !== file.id);
+    renderFiles(loadedFiles);
+  } catch (err) {
+    alert(`Delete failed: ${err.message}`);
+    btn.disabled = false;
+    btn.textContent = "Delete";
+  }
+}
+
+// Upload Handling
+async function uploadSingleFile(file) {
+  setProgress(`Encrypting ${file.name} with AES-256-GCM…`);
+  const buffer = await file.arrayBuffer();
+  const plainBytes = new Uint8Array(buffer);
+
+  const encrypted = await VaultCrypto.encryptBytes(plainBytes, masterKey);
+  const fileId = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+
+  const record = {
+    id: fileId,
+    name: file.name,
+    size: file.size,
+    mimeType: file.type || "application/octet-stream",
+    updatedAt: new Date().toISOString(),
+    salt: encrypted.salt,
+    iv: encrypted.iv,
+    ciphertext: encrypted.ciphertext
+  };
+
+  setProgress(`Pushing encrypted file to subinz1/vault-storage…`);
+  const recordJson = JSON.stringify(record);
+  const recordBase64 = VaultCrypto.bytesToBase64(new TextEncoder().encode(recordJson));
+
+  const folder = session.folder || "vault";
+  const path = `${folder}/${fileId}.enc.json`;
+
+  const resp = await githubApi(`contents/${path}`, {
+    method: "PUT",
+    body: JSON.stringify({
+      message: `vault: store encrypted file ${file.name}`,
+      content: recordBase64
+    })
+  });
+
+  if (!resp.ok) {
+    const errorData = await resp.json().catch(() => ({}));
+    throw new Error(errorData.message || `Upload failed with status ${resp.status}`);
+  }
+}
+
+async function handleFilesUpload(filesList) {
+  if (!filesList || filesList.length === 0) return;
+  const files = Array.from(filesList);
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    try {
+      await uploadSingleFile(file);
+    } catch (err) {
+      alert(`Failed to upload ${file.name}: ${err.message}`);
+    }
+  }
+
+  setProgress("All files encrypted and synced to GitHub!");
+  setTimeout(() => setProgress(""), 3000);
+  await listVault();
+}
+
+// Dropzone interactions
+dropzone?.addEventListener("click", () => fileInput?.click());
+fileInput?.addEventListener("change", (e) => {
+  handleFilesUpload(e.target.files);
+  fileInput.value = "";
+});
+
+["dragenter", "dragover"].forEach((evt) => {
+  dropzone?.addEventListener(evt, (e) => {
+    e.preventDefault();
+    dropzone.classList.add("is-dragover");
+  });
+});
+
+["dragleave", "drop"].forEach((evt) => {
+  dropzone?.addEventListener(evt, (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("is-dragover");
+  });
+});
+
+dropzone?.addEventListener("drop", (e) => {
+  e.preventDefault();
+  handleFilesUpload(e.dataTransfer.files);
+});
+
+// Initial load
+listVault();

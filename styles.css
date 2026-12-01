@@ -777,3 +777,35 @@ h1 { font-size: clamp(3.45rem, 6.4vw, 6.8rem); font-weight: 500; letter-spacing:
 }
 
 .portfolio-page .brand-word { line-height: 1; }
+
+/* Cloud Vault & 2FA Authenticator UI */
+.vault-totp-group { position: relative; margin: .4rem 0 .8rem; }
+.vault-totp-input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; font-size: 1.45rem !important; font-weight: 700; letter-spacing: .25em; text-align: center; width: 100%; box-sizing: border-box; }
+.vault-totp-input::placeholder { font-weight: 400; letter-spacing: .15em; opacity: .45; }
+.vault-secret-box { align-items: center; background: color-mix(in srgb, var(--bg) 60%, transparent); border: 1px solid var(--line); border-radius: .5rem; display: flex; gap: .5rem; justify-content: space-between; margin: .6rem 0; padding: .65rem .85rem; }
+.vault-secret-code { color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .88rem; font-weight: 700; letter-spacing: .08em; word-break: break-all; }
+.vault-toggle-btn { background: transparent; border: 0; color: var(--accent); cursor: pointer; font-size: .78rem; font-weight: 600; padding: .2rem .4rem; text-decoration: underline; }
+.vault-toggle-btn:hover { color: var(--ink); }
+.vault-status-pill { align-items: center; background: color-mix(in srgb, var(--accent) 15%, transparent); border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); display: inline-flex; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .65rem; font-weight: 700; gap: .4rem; letter-spacing: .04em; padding: .2rem .65rem; text-transform: uppercase; }
+.vault-status-pill::before { background: var(--accent); border-radius: 50%; content: ""; height: .42rem; width: .42rem; }
+.vault-dropzone { border: 2px dashed var(--line); border-radius: .85rem; cursor: pointer; margin: 1.25rem 0; padding: 2rem 1.5rem; text-align: center; transition: border-color .2s, background-color .2s; }
+.vault-dropzone:hover, .vault-dropzone.is-dragover { background: color-mix(in srgb, var(--accent) 6%, transparent); border-color: var(--accent); }
+.vault-dropzone__icon { font-size: 2.2rem; margin-bottom: .4rem; display: block; }
+.vault-dropzone strong { display: block; font-size: .95rem; margin-bottom: .25rem; }
+.vault-dropzone small { color: var(--subtle); font-size: .75rem; }
+.vault-stats-bar { border-bottom: 1px solid var(--line); display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); margin-bottom: 1.5rem; padding-bottom: 1.25rem; }
+.vault-stat-item { display: flex; flex-direction: column; gap: .2rem; }
+.vault-stat-label { color: var(--subtle); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .65rem; letter-spacing: .05em; text-transform: uppercase; }
+.vault-stat-value { color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.15rem; font-weight: 700; }
+.vault-search-row { align-items: center; display: flex; gap: .75rem; margin-bottom: 1.25rem; }
+.vault-search-input { flex: 1; }
+.vault-file-badge { background: color-mix(in srgb, var(--line) 55%, transparent); border-radius: .3rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .65rem; padding: .15rem .45rem; text-transform: uppercase; }
+.vault-preview-modal { background: rgba(0, 0, 0, .75); backdrop-filter: blur(8px); display: none; inset: 0; position: fixed; z-index: 1000; align-items: center; justify-content: center; padding: 1.5rem; }
+.vault-preview-modal.is-open { display: flex; }
+.vault-preview-dialog { background: var(--surface-solid); border: 1px solid var(--line); border-radius: .85rem; box-shadow: 0 30px 90px rgba(0, 0, 0, .5); display: flex; flex-direction: column; max-height: 90vh; max-width: 55rem; width: 100%; overflow: hidden; }
+.vault-preview-head { align-items: center; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; padding: 1rem 1.4rem; }
+.vault-preview-body { flex: 1; overflow: auto; padding: 1.25rem; }
+.vault-preview-body pre { background: var(--bg); border: 1px solid var(--line); border-radius: .5rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; line-height: 1.5; margin: 0; max-height: 60vh; overflow: auto; padding: 1rem; white-space: pre-wrap; word-break: break-all; }
+.vault-preview-body img { border-radius: .5rem; display: block; max-height: 65vh; max-width: 100%; margin: 0 auto; object-fit: contain; }
+.vault-preview-body iframe { background: #fff; border: 0; border-radius: .5rem; height: 65vh; width: 100%; }
+

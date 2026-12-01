@@ -8,9 +8,10 @@
     <link rel="icon" href="/assets/subin-mark.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/subin-mark-180.png" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
-    <title>Private workspace — Subin George Malana</title>
+    <title>Private Cloud Vault — Subin George</title>
     <link rel="stylesheet" href="../styles.css" />
     <script src="../auth-config.js" defer></script>
+    <script src="../vault-crypto.js" defer></script>
     <script src="private.js" defer></script>
   </head>
   <body class="account-page">
@@ -21,7 +22,9 @@
           <span class="brand-word">Subin George</span><span class="brand-slash" aria-hidden="true">/</span>
         </a>
         <div class="account-header__actions">
-          <button class="account-back account-logout" type="button" data-logout>Sign out</button>
+          <span class="vault-status-pill" id="vault-session-badge">2FA Active</span>
+          <span id="vault-timer" style="color:var(--subtle); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.72rem;">15:00</span>
+          <button class="account-back account-logout" type="button" data-logout>Lock Vault</button>
           <button class="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
             <span aria-hidden="true">◐</span>
           </button>
@@ -30,33 +33,82 @@
 
       <section class="private-workspace" aria-labelledby="workspace-title">
         <div>
-          <p class="eyebrow">Private workspace</p>
-          <h1 id="workspace-title">Files with their context intact.</h1>
+          <p class="eyebrow">Encrypted Cloud Workspace</p>
+          <h1 id="workspace-title">Private files with zero-knowledge security.</h1>
           <p>
-            Downloadable material stays in a restricted Google Drive folder and
-            is available only through your approved Google account.
+            Files uploaded here are encrypted client-side with AES-256-GCM before syncing to your private GitHub repository (<code>subinz1/vault-storage</code>).
+            Decryption happens strictly in-browser during this authenticated session.
           </p>
+          <div style="margin-top: 1.5rem; border-top: 1px solid var(--line); padding-top: 1.25rem;">
+            <p style="color:var(--subtle); font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.72rem; line-height:1.6;">
+              🔒 <strong>Security Model:</strong> PBKDF2 (100k rounds) + AES-GCM-256<br />
+              ☁️ <strong>Storage Target:</strong> github.com/subinz1/vault-storage<br />
+              🛡️ <strong>Session:</strong> Auto-locks after 15 minutes of inactivity
+            </p>
+          </div>
         </div>
+
         <div class="file-panel">
           <div class="file-panel__heading">
-            <span data-current-folder>Portfolio Private Files</span>
+            <span data-current-folder>Encrypted Cloud Vault</span>
             <span data-file-count>—</span>
           </div>
-          <nav class="file-browser__nav" aria-label="Private folder path" data-folder-nav></nav>
-          <p class="file-status" data-file-status aria-live="polite">Loading private files…</p>
-          <ul class="private-file-list" data-private-files></ul>
-          <section class="pdf-preview" data-pdf-preview hidden aria-labelledby="pdf-preview-title">
-            <div class="pdf-preview__heading">
-              <span id="pdf-preview-title" data-pdf-title>PDF preview</span>
-              <button class="button button-quiet" type="button" data-pdf-close>Close</button>
+
+          <!-- Quick Storage Stats -->
+          <div class="vault-stats-bar" style="margin-top: 1rem;">
+            <div class="vault-stat-item">
+              <span class="vault-stat-label">Stored Files</span>
+              <span class="vault-stat-value" id="stat-file-count">0</span>
             </div>
-            <iframe data-pdf-frame title="Private PDF preview"></iframe>
-          </section>
+            <div class="vault-stat-item">
+              <span class="vault-stat-label">Total Size</span>
+              <span class="vault-stat-value" id="stat-storage-size">0 KB</span>
+            </div>
+            <div class="vault-stat-item">
+              <span class="vault-stat-label">Cloud Sync</span>
+              <span class="vault-stat-value" id="stat-sync-status" style="color:var(--accent);">Active</span>
+            </div>
+          </div>
+
+          <!-- Drag & Drop Upload Zone -->
+          <div class="vault-dropzone" id="vault-dropzone" role="button" tabindex="0" aria-label="Drop files here or click to upload">
+            <span class="vault-dropzone__icon">📤</span>
+            <strong>Drop files here or click to browse</strong>
+            <small>Documents, PDFs, Images, Audio, Code (Encrypted with AES-256)</small>
+            <input type="file" id="vault-file-input" multiple style="display:none;" />
+          </div>
+          <div id="vault-upload-progress" style="display:none; margin: .6rem 0 1rem; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.76rem; color:var(--accent);"></div>
+
+          <!-- Search & Filter Controls -->
+          <div class="vault-search-row">
+            <input type="search" id="vault-search" class="access-form input vault-search-input" placeholder="Search decrypted files…" style="padding:.5rem .75rem; font-size:.82rem; background:color-mix(in srgb, var(--bg) 60%, transparent); border:1px solid var(--line); border-radius:.4rem; color:var(--ink);" />
+            <button type="button" class="button button-quiet" id="vault-refresh-btn" style="font-size:.7rem; padding:.5rem .8rem;">↻ Sync</button>
+          </div>
+
+          <p class="file-status" data-file-status aria-live="polite">Loading encrypted vault…</p>
+          <ul class="private-file-list" data-private-files></ul>
         </div>
       </section>
 
+      <!-- DECRYPTED PREVIEW LIGHTBOX MODAL -->
+      <div class="vault-preview-modal" id="vault-modal" role="dialog" aria-modal="true" aria-labelledby="modal-file-title">
+        <div class="vault-preview-dialog">
+          <div class="vault-preview-head">
+            <div>
+              <strong id="modal-file-title" style="font-size:.92rem; display:block;">File Preview</strong>
+              <small id="modal-file-meta" style="color:var(--subtle); font-size:.72rem;"></small>
+            </div>
+            <div style="display:flex; gap:.5rem;">
+              <button type="button" class="button button-primary" id="modal-download-btn" style="font-size:.68rem; padding:.45rem .75rem;">Download</button>
+              <button type="button" class="button button-quiet" id="modal-close-btn" style="font-size:.68rem; padding:.45rem .75rem;">✕ Close</button>
+            </div>
+          </div>
+          <div class="vault-preview-body" id="modal-body"></div>
+        </div>
+      </div>
+
       <footer class="account-footer">
-        <span>Google access / expires automatically</span>
+        <span>Zero-Knowledge AES-256 · subinz1/vault-storage</span>
         <a href="../">Public portfolio <span aria-hidden="true">↖</span></a>
       </footer>
     </main>

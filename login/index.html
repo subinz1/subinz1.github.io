@@ -3,19 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Private collaboration access for Subin George Malana's portfolio."
-    />
+    <meta name="description" content="Encrypted private cloud file vault with 2FA authenticator security." />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#0a1020" />
     <link rel="icon" href="/assets/subin-mark.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/subin-mark-180.png" sizes="180x180" />
     <link rel="manifest" href="/site.webmanifest" />
-    <title>Account access — Subin George Malana</title>
+    <title>Cloud Vault & File Manager — Subin George</title>
     <link rel="stylesheet" href="../styles.css" />
     <script src="../auth-config.js" defer></script>
-    <script src="https://accounts.google.com/gsi/client" defer></script>
+    <script src="../vault-crypto.js" defer></script>
     <script src="login.js" defer></script>
   </head>
   <body class="account-page">
@@ -35,39 +32,82 @@
 
       <div class="account-grid">
         <section class="account-intro">
-          <p class="eyebrow">Account access / invite only</p>
-          <h1>Start with the work that brought you here.</h1>
+          <p class="eyebrow">Encrypted Cloud Vault / 2FA Secured</p>
+          <h1>Private files with zero-knowledge security.</h1>
           <p>
-            The public portfolio is open to everyone. Private collaboration spaces
-            will be available here when there is a shared project, review, or handoff
-            to continue.
+            Securely save, preview, and access confidential files, backups, and notes across all your devices.
+            Every file is encrypted client-side with AES-256-GCM before storage in your private GitHub repository.
           </p>
           <ol class="access-steps">
-            <li><span>01</span><div><strong>Verify identity</strong><small>Use a trusted provider, not a portfolio password.</small></div></li>
-            <li><span>02</span><div><strong>Confirm access</strong><small>Access is specific to the collaboration.</small></div></li>
-            <li><span>03</span><div><strong>Continue the work</strong><small>Review material stays with its context.</small></div></li>
+            <li><span>01</span><div><strong>Master Passphrase</strong><small>Derives a 256-bit AES key via PBKDF2 (100,000 rounds).</small></div></li>
+            <li><span>02</span><div><strong>2FA Authenticator (TOTP)</strong><small>Dynamic 6-digit rolling code via Google Authenticator or Apple Passwords.</small></div></li>
+            <li><span>03</span><div><strong>Private Cloud Sync</strong><small>Encrypted payloads are committed to <code>subinz1/vault-storage</code>.</small></div></li>
           </ol>
         </section>
 
         <section class="login-card" aria-labelledby="login-title">
           <div class="login-card__mark" aria-hidden="true">SG</div>
-          <p class="eyebrow">Private workspace</p>
-          <h2 id="login-title">Sign in to continue.</h2>
-          <p>
-            Access is limited to the site owner. Google verifies identity and
-            authorizes access to the restricted Drive folder directly.
-          </p>
-          <div class="access-form">
-            <p class="login-note" data-login-status aria-live="polite">Public work never requires an account.</p>
-            <button class="button button-primary" type="button" data-google-login>
-              Continue with Google <span aria-hidden="true">↗</span>
-            </button>
+
+          <!-- UNLOCK VIEW -->
+          <div id="vault-unlock-panel">
+            <p class="eyebrow">Private Cloud Vault</p>
+            <h2 id="login-title">Unlock vault.</h2>
+            <p>Enter your master passphrase and current 6-digit authenticator code.</p>
+            <form class="access-form" id="vault-unlock-form">
+              <label for="vault-password">Master Password</label>
+              <input type="password" id="vault-password" autocomplete="current-password" required placeholder="Enter master password" />
+
+              <label for="vault-totp">6-Digit Authenticator Code</label>
+              <input type="text" id="vault-totp" class="vault-totp-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000 000" required />
+
+              <p class="login-note" data-login-status aria-live="polite">Zero-knowledge AES-256 · Encrypted at rest</p>
+              <button class="button button-primary" type="submit" id="vault-unlock-btn">Unlock Vault <span aria-hidden="true">→</span></button>
+
+              <div style="margin-top: 1rem; text-align: center;">
+                <button type="button" class="vault-toggle-btn" id="show-setup-btn">⚙️ Configure 2FA or Setup New Device</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- SETUP / ENROLLMENT VIEW -->
+          <div id="vault-setup-panel" style="display: none;">
+            <p class="eyebrow">Vault Setup & 2FA Pairing</p>
+            <h2>Initialize Vault.</h2>
+            <p>Configure master password, pair authenticator app, and enter GitHub access token.</p>
+            <form class="access-form" id="vault-setup-form">
+              <label for="setup-password">Create Master Password</label>
+              <input type="password" id="setup-password" autocomplete="new-password" placeholder="Create strong passphrase" required />
+
+              <label for="setup-password-confirm">Confirm Password</label>
+              <input type="password" id="setup-password-confirm" autocomplete="new-password" placeholder="Confirm master passphrase" required />
+
+              <label>Authenticator 2FA Secret Key</label>
+              <div class="vault-secret-box">
+                <span class="vault-secret-code" id="setup-totp-secret">Generating…</span>
+                <button type="button" class="button button-quiet" id="copy-secret-btn" style="padding: .3rem .6rem; font-size: .68rem;">Copy</button>
+              </div>
+              <a href="#" id="setup-totp-link" target="_blank" class="vault-toggle-btn" style="display:inline-block; margin-bottom:.5rem;">📲 Open in Authenticator App</a>
+
+              <label for="setup-totp-verify">Verify 6-Digit Code</label>
+              <input type="text" id="setup-totp-verify" class="vault-totp-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000 000" required />
+
+              <label for="setup-github-token">GitHub Personal Access Token</label>
+              <input type="password" id="setup-github-token" placeholder="ghp_... (repo scope)" required />
+              <small style="color:var(--subtle); display:block; margin-top:.2rem;">Token needs <code>repo</code> scope to save files to <code>subinz1/vault-storage</code>.</small>
+
+              <p class="login-note" id="setup-status" aria-live="polite"></p>
+              <button class="button button-primary" type="submit" id="setup-submit-btn">Save & Secure Vault <span aria-hidden="true">🔒</span></button>
+
+              <div style="margin-top: 1rem; text-align: center;">
+                <button type="button" class="vault-toggle-btn" id="show-unlock-btn">← Return to Unlock</button>
+              </div>
+            </form>
           </div>
         </section>
       </div>
 
       <footer class="account-footer">
-        <span>Public by default. Private through your Google account.</span>
+        <span>Zero-Knowledge AES-256-GCM · 2FA Authenticator Protected</span>
         <a href="../#contact">Contact <span aria-hidden="true">↗</span></a>
       </footer>
     </main>
