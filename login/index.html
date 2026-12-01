@@ -62,45 +62,6 @@
 
               <p class="login-note" data-login-status aria-live="polite">Zero-knowledge AES-256 · Encrypted at rest</p>
               <button class="button button-primary" type="submit" id="vault-unlock-btn">Unlock Vault <span aria-hidden="true">→</span></button>
-
-              <div style="margin-top: 1rem; text-align: center;">
-                <button type="button" class="vault-toggle-btn" id="show-setup-btn">⚙️ Configure 2FA or Setup New Device</button>
-              </div>
-            </form>
-          </div>
-
-          <!-- SETUP / ENROLLMENT VIEW -->
-          <div id="vault-setup-panel" style="display: none;">
-            <p class="eyebrow">Vault Setup & 2FA Pairing</p>
-            <h2>Initialize Vault.</h2>
-            <p>Configure master password, pair authenticator app, and enter GitHub access token.</p>
-            <form class="access-form" id="vault-setup-form">
-              <label for="setup-password">Create Master Password</label>
-              <input type="password" id="setup-password" autocomplete="new-password" placeholder="Create strong passphrase" required />
-
-              <label for="setup-password-confirm">Confirm Password</label>
-              <input type="password" id="setup-password-confirm" autocomplete="new-password" placeholder="Confirm master passphrase" required />
-
-              <label>Authenticator 2FA Secret Key</label>
-              <div class="vault-secret-box">
-                <span class="vault-secret-code" id="setup-totp-secret">Generating…</span>
-                <button type="button" class="button button-quiet" id="copy-secret-btn" style="padding: .3rem .6rem; font-size: .68rem;">Copy</button>
-              </div>
-              <a href="#" id="setup-totp-link" target="_blank" class="vault-toggle-btn" style="display:inline-block; margin-bottom:.5rem;">📲 Open in Authenticator App</a>
-
-              <label for="setup-totp-verify">Verify 6-Digit Code</label>
-              <input type="text" id="setup-totp-verify" class="vault-totp-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000 000" required />
-
-              <label for="setup-github-token">GitHub Personal Access Token</label>
-              <input type="password" id="setup-github-token" placeholder="ghp_... (repo scope)" required />
-              <small style="color:var(--subtle); display:block; margin-top:.2rem;">Token needs <code>repo</code> scope to save files to <code>subinz1/vault-storage</code>.</small>
-
-              <p class="login-note" id="setup-status" aria-live="polite"></p>
-              <button class="button button-primary" type="submit" id="setup-submit-btn">Save & Secure Vault <span aria-hidden="true">🔒</span></button>
-
-              <div style="margin-top: 1rem; text-align: center;">
-                <button type="button" class="vault-toggle-btn" id="show-unlock-btn">← Return to Unlock</button>
-              </div>
             </form>
           </div>
         </section>
