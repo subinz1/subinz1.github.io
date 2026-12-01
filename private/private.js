@@ -172,16 +172,17 @@ async function listVault() {
     const fileRecords = [];
     for (const f of encFiles) {
       try {
-        const fileContentResp = await fetch(f.download_url, {
-          headers: { Authorization: `Bearer ${session.token}` }
-        });
-        if (fileContentResp.ok) {
-          const encRecord = await fileContentResp.json();
+        const blobResp = await githubApi(`git/blobs/${f.sha}`);
+        if (blobResp.ok) {
+          const blobData = await blobResp.json();
+          const cleanB64 = (blobData.content || "").replace(/\s+/g, "");
+          const decodedBytes = VaultCrypto.base64ToBytes(cleanB64);
+          const rawText = new TextDecoder().decode(decodedBytes);
+          const encRecord = JSON.parse(rawText);
           fileRecords.push({
             ...encRecord,
             sha: f.sha,
-            path: f.path,
-            downloadUrl: f.download_url
+            path: f.path
           });
         }
       } catch (err) {
