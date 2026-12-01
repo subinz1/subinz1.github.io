@@ -131,6 +131,7 @@ async function githubApi(endpoint, options = {}) {
   const headers = {
     Authorization: `Bearer ${session.token}`,
     Accept: "application/vnd.github.v3+json",
+    "Content-Type": "application/json",
     ...(options.headers || {})
   };
   const cleanEndpoint = endpoint.startsWith("/") ? endpoint.slice(1) : endpoint;
@@ -414,7 +415,8 @@ async function deleteVaultFile(file, btn) {
   btn.textContent = "Deleting…";
 
   try {
-    const resp = await githubApi(file.path, {
+    const endpoint = file.path.startsWith("contents/") ? file.path : `contents/${file.path}`;
+    const resp = await githubApi(endpoint, {
       method: "DELETE",
       body: JSON.stringify({
         message: `vault: delete encrypted ${file.name}`,
