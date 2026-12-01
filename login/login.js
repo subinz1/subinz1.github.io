@@ -46,7 +46,7 @@ function getEncryptedPayload() {
 unlockForm?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const password = document.getElementById("vault-password")?.value || "";
-  const code = (document.getElementById("vault-totp")?.value || "").trim();
+  const code = (document.getElementById("vault-totp")?.value || "").replace(/[\s-]/g, "");
 
   if (!password) {
     setStatus("Please enter your master password.", true);

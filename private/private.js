@@ -109,10 +109,10 @@ function formatDate(isoStr) {
 function getFileIcon(mime, name) {
   if (mime?.startsWith("image/")) return "🖼️";
   if (mime === "application/pdf" || name?.endsWith(".pdf")) return "📄";
-  if (mime?.startsWith("text/") || name?.match(/\\.(txt|md|js|ts|py|json|html|css|yaml|yml|sh|c|cpp)$/i)) return "💻";
+  if (mime?.startsWith("text/") || name?.match(/\.(txt|md|js|ts|py|json|html|css|yaml|yml|sh|c|cpp)$/i)) return "💻";
   if (mime?.startsWith("audio/")) return "🎵";
   if (mime?.startsWith("video/")) return "🎬";
-  if (mime?.includes("zip") || mime?.includes("tar") || mime?.includes("compressed") || name?.match(/\\.(zip|tar|gz|7z)$/i)) return "📦";
+  if (mime?.includes("zip") || mime?.includes("tar") || mime?.includes("compressed") || name?.match(/\.(zip|tar|gz|7z)$/i)) return "📦";
   return "📁";
 }
 
@@ -170,26 +170,27 @@ async function listVault() {
     const items = await resp.json();
     const encFiles = items.filter((f) => f.name.endsWith(".enc.json") && f.type === "file");
 
-    const fileRecords = [];
-    for (const f of encFiles) {
-      try {
-        const blobResp = await githubApi(`git/blobs/${f.sha}`);
-        if (blobResp.ok) {
+    const fileRecords = (await Promise.all(
+      encFiles.map(async (f) => {
+        try {
+          const blobResp = await githubApi(`git/blobs/${f.sha}`);
+          if (!blobResp.ok) return null;
           const blobData = await blobResp.json();
           const cleanB64 = (blobData.content || "").replace(/\s+/g, "");
           const decodedBytes = VaultCrypto.base64ToBytes(cleanB64);
           const rawText = new TextDecoder().decode(decodedBytes);
           const encRecord = JSON.parse(rawText);
-          fileRecords.push({
+          return {
             ...encRecord,
             sha: f.sha,
             path: f.path
-          });
+          };
+        } catch (err) {
+          console.warn("Could not read file record:", f.name, err);
+          return null;
         }
-      } catch (err) {
-        console.warn("Could not read file record:", f.name, err);
-      }
-    }
+      })
+    )).filter(Boolean);
 
     loadedFiles = fileRecords.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
     renderFiles(loadedFiles);
@@ -263,7 +264,7 @@ function renderFiles(files) {
     const isPreviewable = file.mimeType === "application/pdf" ||
       file.mimeType?.startsWith("image/") ||
       file.mimeType?.startsWith("text/") ||
-      file.name?.match(/\\.(txt|md|js|ts|py|json|html|css|yaml|yml|sh|c|cpp|svg)$/i);
+      file.name?.match(/\.(txt|md|js|ts|py|json|html|css|yaml|yml|sh|c|cpp|svg)$/i);
 
     if (isPreviewable) {
       const previewBtn = document.createElement("button");
@@ -385,6 +386,7 @@ function closeModal() {
     currentPreviewBlobUrl = null;
   }
   currentPreviewFile = null;
+  modalBody?.replaceChildren();
 }
 
 modalClose?.addEventListener("click", closeModal);
@@ -439,6 +441,9 @@ async function deleteVaultFile(file, btn) {
 
 // Upload Handling
 async function uploadSingleFile(file) {
+  if (file.size > 25 * 1024 * 1024) {
+    throw new Error(`File "${file.name}" exceeds the 25 MB limit for direct cloud sync.`);
+  }
   setProgress(`Encrypting ${file.name} with AES-256-GCM…`);
   const buffer = await file.arrayBuffer();
   const plainBytes = new Uint8Array(buffer);
