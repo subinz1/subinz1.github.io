@@ -75,6 +75,7 @@
       <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
         <a href="/portfolio/#about">Profile</a>
         <a href="/portfolio/#work">Systems</a>
+        <a href="/portfolio/#skills">AI Skills</a>
         <a href="field-notes/">Notes</a>
         <a href="/portfolio/#career">History</a>
         <a href="/portfolio/#recognition">Recognition</a>
@@ -154,17 +155,17 @@
           </div>
           <div class="activity-metric" data-activity-card>
             <div class="activity-metric__value">
-              <strong data-activity-total="github">562+</strong>
+              <strong data-activity-total="github">620+</strong>
               <button class="activity-metric__trigger" type="button" aria-controls="github-activity-detail" aria-expanded="false" aria-label="View GitHub activity breakdown" data-activity-trigger="github" data-activity-target="github-activity-detail"><span aria-hidden="true">View split ↘</span></button>
             </div>
             <span>public GitHub activity</span>
             <div class="activity-popover" id="github-activity-detail" role="tooltip" data-activity-popover>
               <p>Public GitHub activity</p>
               <dl>
-                <div><dt>Authored PRs</dt><dd data-activity-count="github-prs">198</dd></div>
-                <div><dt>Issues opened</dt><dd data-activity-count="github-issues">82</dd></div>
-                <div><dt>PRs reviewed</dt><dd data-activity-count="github-reviews">84</dd></div>
-                <div><dt>Discussion threads joined</dt><dd data-activity-count="github-comments">198</dd></div>
+                <div><dt>Authored PRs</dt><dd data-activity-count="github-prs">224</dd></div>
+                <div><dt>Issues opened</dt><dd data-activity-count="github-issues">96</dd></div>
+                <div><dt>PRs reviewed</dt><dd data-activity-count="github-reviews">88</dd></div>
+                <div><dt>Discussion threads joined</dt><dd data-activity-count="github-comments">212</dd></div>
               </dl>
               <small>Public repositories only. Includes the repository totals shown here.</small>
             </div>
@@ -252,11 +253,63 @@
           </div>
         </div>
       </section>
+      <section id="skills" class="field-notes section-shell">
+        <div class="section-heading" data-reveal>
+          <div>
+            <p class="eyebrow">AI Tooling &amp; Agent Skills / 03</p>
+            <h2>Deterministic skills for AI coding agents and design systems.</h2>
+          </div>
+          <p class="section-note">
+            Agent Skills are open-standard (SKILL.md) deterministic capabilities for AI coding agents
+            (Claude Code, Cursor, Codex CLI, Cline) that eliminate design drift, triage PR traps,
+            and enforce codebase utility reuse.
+          </p>
+        </div>
+        <div class="field-note-grid">
+          <a class="field-note-card" href="https://github.com/subinz1/tokenlock-skill" target="_blank" rel="noreferrer" data-reveal>
+            <p class="field-note-meta">01 / Design systems &amp; frontend</p>
+            <h3>TokenLock</h3>
+            <p>
+              Stops AI agents from inventing arbitrary CSS overrides (e.g. p-[14px], rogue radii) or hardcoded hex codes. Lints UI files and auto-maps styling to standard 4px/8px design tokens.
+            </p>
+            <ul class="tag-list"><li>Design tokens</li><li>Tailwind</li><li>CSS variables</li><li>SKILL.md</li></ul>
+            <span class="text-link">View repository on GitHub <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="field-note-card" href="https://github.com/subinz1/diffdoctor-skill" target="_blank" rel="noreferrer" data-reveal data-delay="90">
+            <p class="field-note-meta">02 / Code review &amp; quality</p>
+            <h3>DiffDoctor</h3>
+            <p>
+              An automated triage physician for git diffs that audits AI-generated code for the 6 classic traps: test theater, swallowed exceptions, debug debris, and unintended scope creep.
+            </p>
+            <ul class="tag-list"><li>Diff audit</li><li>Code review</li><li>AI safety</li><li>Zero dependencies</li></ul>
+            <span class="text-link">View repository on GitHub <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="field-note-card" href="https://github.com/subinz1/codescout-skill" target="_blank" rel="noreferrer" data-reveal data-delay="180">
+            <p class="field-note-meta">03 / Architecture &amp; DRY</p>
+            <h3>CodeScout</h3>
+            <p>
+              Eliminates the 8x code duplication explosion in AI-assisted codebases by indexing existing project utilities and fuzzy-matching intents to enforce a "Scout First, Code Second" discipline.
+            </p>
+            <ul class="tag-list"><li>Anti-duplication</li><li>Code reuse</li><li>AST indexer</li><li>DRY</li></ul>
+            <span class="text-link">View repository on GitHub <span aria-hidden="true">↗</span></span>
+          </a>
+          <a class="field-note-card" href="https://github.com/subinz1/malana-expense-tracker" target="_blank" rel="noreferrer" data-reveal data-delay="270">
+            <p class="field-note-meta">04 / Offline mobile utility</p>
+            <h3>Malana Tracker</h3>
+            <p>
+              A 100% private, on-device Android expense tracker that intercepts transactional banking SMS, parses merchants and amounts, and categorizes spending with zero cloud telemetry.
+            </p>
+            <ul class="tag-list"><li>Android</li><li>Flutter</li><li>Kotlin</li><li>SQLite</li></ul>
+            <span class="text-link">View repository on GitHub <span aria-hidden="true">↗</span></span>
+          </a>
+        </div>
+      </section>
+
 
       <section id="field-notes" class="field-notes section-shell">
         <div class="section-heading" data-reveal>
           <div>
-            <p class="eyebrow">Working archive / 03</p>
+            <p class="eyebrow">Working archive / 04</p>
             <h2>Practical notes from the work behind the systems.</h2>
           </div>
           <a class="text-link" href="field-notes/">Browse all field notes <span aria-hidden="true">↗</span></a>
@@ -348,7 +401,7 @@
       <section id="career" class="career section-shell">
         <div class="section-heading" data-reveal>
           <div>
-            <p class="eyebrow">Version history / 04</p>
+            <p class="eyebrow">Version history / 05</p>
             <h2>From ML workloads to the infrastructure that lets them evolve.</h2>
           </div>
           <p class="section-note">Selected experience</p>
@@ -426,7 +479,7 @@
       </section>
 
       <section id="approach" class="approach section-shell">
-        <div class="section-heading" data-reveal><div><p class="eyebrow">Operating principles / 05</p><h2>Reliable systems are designed for their difficult days.</h2></div></div>
+        <div class="section-heading" data-reveal><div><p class="eyebrow">Operating principles / 06</p><h2>Reliable systems are designed for their difficult days.</h2></div></div>
         <ol class="principles">
           <li data-reveal><span>01</span><div><h3>Make identity explicit</h3><p>Derive trust from verified claims and configuration—not from untrusted result text.</p></div></li>
           <li data-reveal data-delay="70"><span>02</span><div><h3>Preserve the diagnostic trail</h3><p>A dashboard result should lead back to a run, an attempt, a callback, and an owner.</p></div></li>
