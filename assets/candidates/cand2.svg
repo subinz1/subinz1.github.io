@@ -1,9 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <rect width="128" height="128" rx="22" fill="#0b0f17"/>
-  <g transform="translate(22, 26)">
-    <path d="M 42 0 L 0 74 L 32 74 L 42 54 Z" fill="#ffffff"/>
-    <path d="M 62 20 L 38 74 L 84 74 Z" fill="#2dd4bf"/>
-    <line x1="30" y1="78" x2="56" y2="10" stroke="#0b0f17" stroke-width="6" stroke-linecap="round"/>
-    <line x1="30" y1="78" x2="56" y2="10" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+  <defs>
+    <path id="c2-top-arc" d="M 18 64 A 46 46 0 0 1 110 64" fill="none"/>
+    <path id="c2-bot-arc" d="M 110 64 A 46 46 0 0 1 18 64" fill="none"/>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="#080c14"/>
+  <circle cx="64" cy="64" r="56" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+  <circle cx="64" cy="64" r="51" fill="none" stroke="#2dd4bf" stroke-width="1" stroke-dasharray="1 3"/>
+  <circle cx="64" cy="64" r="40" fill="#0d1424" stroke="#1e293b" stroke-width="1.2"/>
+  <text font-family="Inter, -apple-system, sans-serif" font-size="6.2" font-weight="800" letter-spacing="1.8" fill="#e2e8f0">
+    <textPath href="#c2-top-arc" startOffset="50%" text-anchor="middle">SUBIN GEORGE MALANA</textPath>
+  </text>
+  <text font-family="ui-monospace, monospace" font-size="5.2" font-weight="700" letter-spacing="1.5" fill="#2dd4bf">
+    <textPath href="#c2-bot-arc" startOffset="50%" text-anchor="middle">PYTORCH · ML INFRA · CI</textPath>
+  </text>
+  <g transform="translate(42, 42)">
+    <rect width="44" height="44" rx="10" fill="#070a12" stroke="#38bdf8" stroke-width="1.4"/>
+    <line x1="22" y1="0" x2="22" y2="44" stroke="#1e293b" stroke-width="1"/>
+    <line x1="0" y1="22" x2="44" y2="22" stroke="#1e293b" stroke-width="1"/>
+    <circle cx="8" cy="8" r="2" fill="#ffffff"/>
+    <circle cx="16" cy="8" r="2" fill="#ffffff"/>
+    <circle cx="12" cy="16" r="2" fill="#2dd4bf"/>
+    <line x1="8" y1="8" x2="16" y2="8" stroke="#ffffff" stroke-width="1"/>
+    <line x1="8" y1="8" x2="12" y2="16" stroke="#2dd4bf" stroke-width="1"/>
+    <line x1="16" y1="8" x2="12" y2="16" stroke="#2dd4bf" stroke-width="1"/>
+    <line x1="28" y1="18" x2="38" y2="6" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+    <polygon points="12,26 4,40 20,40" fill="#ffffff"/>
+    <polygon points="12,26 16,33 20,40" fill="#2dd4bf"/>
+    <rect x="26" y="26" width="5" height="5" rx="1" fill="#2dd4bf"/>
+    <rect x="33" y="26" width="5" height="5" rx="1" fill="#1e293b"/>
+    <rect x="26" y="33" width="5" height="5" rx="1" fill="#1e293b"/>
+    <rect x="33" y="33" width="5" height="5" rx="1" fill="#ffffff"/>
   </g>
 </svg>
