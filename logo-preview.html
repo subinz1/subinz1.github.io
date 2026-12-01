@@ -3,133 +3,217 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Advanced Identity Study — Subin George</title>
-    <link rel="icon" href="/assets/subin-mark.svg?v=20261201c" type="image/svg+xml" />
+    <title>Brand Identity Options (Name & SG Monogram) — Subin George</title>
+    <link rel="icon" href="/assets/subin-mark.svg?v=20261201d" type="image/svg+xml" />
     <link rel="stylesheet" href="styles.css" />
     <style>
-      .showcase-page { max-width: 76rem; margin: 0 auto; padding: 4rem 1.5rem; font-family: Inter, system-ui, sans-serif; }
+      .showcase-page { max-width: 82rem; margin: 0 auto; padding: 4rem 1.5rem; font-family: Inter, system-ui, sans-serif; }
       .showcase-header { border-bottom: 1px solid var(--line); padding-bottom: 2.5rem; margin-bottom: 3.5rem; }
-      .showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(21rem, 1fr)); gap: 2.5rem; margin-bottom: 4rem; }
-      .concept-card { background: var(--surface-solid); border: 1px solid var(--line); border-radius: 1.25rem; padding: 2.2rem; display: flex; flex-direction: column; gap: 1.5rem; position: relative; overflow: hidden; }
-      .concept-card.is-active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-      .concept-card.is-active::before { content: "ACTIVE SYSTEM MARK"; position: absolute; top: 1.25rem; right: -2.8rem; background: var(--accent); color: #08261a; font-size: 0.62rem; font-weight: 800; padding: 0.25rem 2.5rem; transform: rotate(45deg); letter-spacing: 0.06em; font-family: ui-monospace, monospace; }
-      .badge-tag { display: inline-block; font-size: 0.68rem; font-family: ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.25rem 0.6rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); font-weight: 700; width: fit-content; }
-      .hero-preview { background: #05080e; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1rem; padding: 2.5rem; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
-      .hero-preview img { width: 140px; height: 140px; filter: drop-shadow(0 14px 34px rgba(0,0,0,0.65)); }
-      .header-mockup { background: var(--bg); border: 1px solid var(--line); border-radius: 0.65rem; padding: 0.85rem 1.25rem; display: flex; align-items: center; gap: 0.65rem; font-weight: 650; font-size: 0.88rem; }
-      .header-mockup img { width: 26px; height: 26px; border-radius: 6px; }
+      .showcase-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 2.5rem; margin-bottom: 4rem; }
+      .concept-card { background: var(--surface-solid); border: 1px solid var(--line); border-radius: 1.25rem; padding: 2.2rem; display: flex; flex-direction: column; gap: 1.4rem; position: relative; }
+      .concept-card:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); box-shadow: 0 12px 36px rgba(0,0,0,0.3); }
+      .badge-tag { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.68rem; font-family: ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.25rem 0.65rem; border-radius: 999px; background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); font-weight: 700; width: fit-content; }
+      .hero-preview { background: #05080e; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 1rem; padding: 2rem; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+      .hero-preview img { width: 140px; height: 140px; filter: drop-shadow(0 14px 30px rgba(0,0,0,0.7)); }
+      .header-mockup { background: var(--bg); border: 1px solid var(--line); border-radius: 0.65rem; padding: 0.75rem 1.15rem; display: flex; align-items: center; gap: 0.65rem; font-weight: 650; font-size: 0.88rem; }
+      .header-mockup img { width: 28px; height: 28px; border-radius: 6px; }
       .tab-mockup { background: #161c28; border: 1px solid rgba(255,255,255,0.1); border-radius: 0.5rem; padding: 0.5rem 0.85rem; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: #cbd5e1; }
       .tab-mockup img { width: 16px; height: 16px; border-radius: 3px; }
-      .concept-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.65; }
-      .feature-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; font-size: 0.78rem; color: var(--subtle); font-family: ui-monospace, monospace; }
-      .feature-list li { display: flex; gap: 0.5rem; align-items: center; }
+      .concept-desc { color: var(--muted); font-size: 0.86rem; line-height: 1.6; margin: 0; }
+      .feature-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; font-size: 0.76rem; color: var(--subtle); font-family: ui-monospace, monospace; }
+      .feature-list li { display: flex; gap: 0.45rem; align-items: center; }
       .feature-list li::before { content: "✓"; color: var(--accent); font-weight: 800; }
+      .name-spec { background: color-mix(in srgb, var(--bg) 80%, transparent); border: 1px solid var(--line); border-radius: 0.5rem; padding: 0.6rem 0.85rem; font-size: 0.75rem; font-family: ui-monospace, monospace; display: flex; justify-content: space-between; }
+      .name-spec span { color: var(--subtle); }
+      .name-spec strong { color: var(--ink); }
     </style>
   </head>
   <body class="portfolio-page">
     <div class="showcase-page">
       <header class="showcase-header">
-        <p class="eyebrow">High-Complexity Identity Study</p>
-        <h1 style="font-size: clamp(2.5rem, 5.5vw, 4.2rem); letter-spacing: -0.06em; margin-bottom: 1rem;">Bespoke Engineering Emblems.</h1>
-        <p style="color: var(--muted); max-width: 48rem; font-size: 1.08rem; line-height: 1.7;">
-          Designed with <strong>intricate geometric depth, multi-layered 3D facets, and mathematical precision</strong> to represent PyTorch core compilation, distributed GPU systems, and author provenance.
+        <p class="eyebrow">Brand Exploration · Name & Initials Study</p>
+        <h1 style="font-size: clamp(2.4rem, 5vw, 4rem); letter-spacing: -0.06em; margin-bottom: 1rem;">Logo Candidates with Name & SG.</h1>
+        <p style="color: var(--muted); max-width: 50rem; font-size: 1.05rem; line-height: 1.7;">
+          Below are <strong>5 distinct, highly intricate engineering emblems</strong> designed specifically for your identity, each visibly incorporating your name (<strong>SUBIN</strong> / <strong>SUBIN GEORGE</strong>) or initials (<strong>SG</strong>).
+          <br /><br />
+          <em>None of these have been deployed to your live site headers or favicons yet. Review the options below and choose your favorite!</em>
         </p>
       </header>
 
       <div class="showcase-grid">
-        <article class="concept-card is-active">
-          <span class="badge-tag">Concept A · Live Default</span>
-          <h2 style="font-size: 1.35rem; letter-spacing: -0.03em; margin: 0;">The Hyper-Tensor Prism</h2>
+        <article class="concept-card">
+          <span class="badge-tag">Option 1 · Silicon Die Package</span>
+          <h2 style="font-size: 1.3rem; letter-spacing: -0.03em; margin: 0;">The Silicon Core</h2>
+          <div class="name-spec">
+            <span>Name Display:</span>
+            <strong>SUBIN GEORGE + SG Monogram</strong>
+          </div>
           <p class="concept-desc">
-            An intricate 3D isometric polyhedron composed of 8 metallic titanium facets. In isometric perspective, the top facet and left spine trace <strong>S</strong>, while the right facet and inner shelf resolve into <strong>G</strong>, bisected by an electric teal compiler conduit.
+            Styled as an AI accelerator silicon die package with pinout contacts. Features laser-etched <code>SUBIN GEORGE</code> across the upper rail, a high-craft 3D <code>SG</code> monogram in the central die cavity, and <code>PYTORCH · AI PLATFORM</code> engraved below.
           </p>
           <div class="hero-preview">
-            <img src="/assets/logo-opt-a.png" alt="Concept A Hero Preview" />
+            <img src="/assets/candidates/cand1.png" alt="Option 1 Hero Preview" />
           </div>
           <ul class="feature-list">
-            <li>8 Faceted 3D Metallic Planes</li>
-            <li>Isometric Tensor Core Geometry</li>
-            <li>Subin George (SG) Dual Monogram</li>
+            <li>Visible 'SUBIN GEORGE' laser inscription</li>
+            <li>Prominent architectural SG die monogram</li>
+            <li>Hardware accelerator / GPU die aesthetic</li>
           </ul>
           <div>
             <small style="color: var(--subtle); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">In Website Header</small>
             <div class="header-mockup">
-              <img src="/assets/logo-opt-a.svg" alt="" />
+              <img src="/assets/candidates/cand1.svg" alt="" />
               <span>Subin George<span style="color: var(--accent);">/</span></span>
             </div>
           </div>
           <div>
             <small style="color: var(--subtle); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">In Browser Tab</small>
             <div class="tab-mockup">
-              <img src="/assets/logo-opt-a.svg" alt="" />
+              <img src="/assets/candidates/cand1.svg" alt="" />
               <span>Subin George — PyTorch & ML Infrastructure</span>
             </div>
           </div>
         </article>
 
         <article class="concept-card">
-          <span class="badge-tag" style="background: rgba(255,255,255,0.08); color: var(--muted);">Concept B</span>
-          <h2 style="font-size: 1.35rem; letter-spacing: -0.03em; margin: 0;">The Neural DAG Lattice</h2>
+          <span class="badge-tag">Option 2 · Bold 3D Monogram</span>
+          <h2 style="font-size: 1.3rem; letter-spacing: -0.03em; margin: 0;">The Sculpted SG + SUBIN</h2>
+          <div class="name-spec">
+            <span>Name Display:</span>
+            <strong>Large SG + SUBIN Nameplate</strong>
+          </div>
           <p class="concept-desc">
-            Represents the 3 foundational streams of distributed deep learning: Data Parallel (Platinum White), Tensor Parallel (Cyan), and Pipeline Parallel (Teal). The 3 rails weave seamlessly across space through a central 45° compiler fusion slash.
+            Features large, unmistakable 3D interlocking <strong>S</strong> (Platinum White) and <strong>G</strong> (Electric Teal) letters with optical depth and drop-shadows, resting above an integrated titanium nameplate reading <strong>SUBIN</strong>.
           </p>
           <div class="hero-preview">
-            <img src="/assets/logo-opt-b.png" alt="Concept B Hero Preview" />
+            <img src="/assets/candidates/cand2.png" alt="Option 2 Hero Preview" />
           </div>
           <ul class="feature-list">
-            <li>3-Parallel Distributed Execution Streams</li>
-            <li>Compiler Fusion Nodes & Slash Rail</li>
-            <li>Intricate Multi-Rail Wave Silhouette</li>
+            <li>High-legibility bold 3D 'SG' initials</li>
+            <li>Integrated 'SUBIN' plaque banner</li>
+            <li>High-contrast white & electric teal harmony</li>
           </ul>
           <div>
             <small style="color: var(--subtle); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">In Website Header</small>
             <div class="header-mockup">
-              <img src="/assets/logo-opt-b.svg" alt="" />
+              <img src="/assets/candidates/cand2.svg" alt="" />
               <span>Subin George<span style="color: var(--accent);">/</span></span>
             </div>
           </div>
           <div>
             <small style="color: var(--subtle); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">In Browser Tab</small>
             <div class="tab-mockup">
-              <img src="/assets/logo-opt-b.svg" alt="" />
+              <img src="/assets/candidates/cand2.svg" alt="" />
               <span>Subin George — PyTorch & ML Infrastructure</span>
             </div>
           </div>
         </article>
 
         <article class="concept-card">
-          <span class="badge-tag" style="background: rgba(255,255,255,0.08); color: var(--muted);">Concept C</span>
-          <h2 style="font-size: 1.35rem; letter-spacing: -0.03em; margin: 0;">The Möbius SG Ribbon</h2>
+          <span class="badge-tag">Option 3 · Aerospace Seal</span>
+          <h2 style="font-size: 1.3rem; letter-spacing: -0.03em; margin: 0;">The Hex-Seal Emblem</h2>
+          <div class="name-spec">
+            <span>Name Display:</span>
+            <strong>Curved SUBIN GEORGE + SG Shield</strong>
+          </div>
           <p class="concept-desc">
-            A continuous geometric ribbon twisting in 3D isometric space like an architectural Möbius loop. Flows from an upper platinum white S-crown, twists through a radiant cyan/teal slash, and loops into an elevated G-shelf crossbar.
+            An authoritative circular/hexagonal engineering seal. Across the upper arc is engraved <strong>SUBIN GEORGE</strong> in bold tracking, enclosing a central 3D hexagonal shield with an architectural <strong>SG</strong> and slash <strong></strong> conduit.
           </p>
           <div class="hero-preview">
-            <img src="/assets/logo-opt-c.png" alt="Concept C Hero Preview" />
+            <img src="/assets/candidates/cand3.png" alt="Option 3 Hero Preview" />
           </div>
           <ul class="feature-list">
-            <li>Continuous 3D Möbius Twist</li>
-            <li>Dual-Facet Lighting & Titanium Shading</li>
-            <li>Architectural SG Ligature Finish</li>
+            <li>Architectural curved 'SUBIN GEORGE' text</li>
+            <li>Hexagonal isometric SG shield</li>
+            <li>Telemetry footer: SYS · ML INFRA · V1.0</li>
           </ul>
           <div>
             <small style="color: var(--subtle); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">In Website Header</small>
             <div class="header-mockup">
-              <img src="/assets/logo-opt-c.svg" alt="" />
+              <img src="/assets/candidates/cand3.svg" alt="" />
               <span>Subin George<span style="color: var(--accent);">/</span></span>
             </div>
           </div>
           <div>
             <small style="color: var(--subtle); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">In Browser Tab</small>
             <div class="tab-mockup">
-              <img src="/assets/logo-opt-c.svg" alt="" />
+              <img src="/assets/candidates/cand3.svg" alt="" />
+              <span>Subin George — PyTorch & ML Infrastructure</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="concept-card">
+          <span class="badge-tag">Option 4 · Cyber Wordmark</span>
+          <h2 style="font-size: 1.3rem; letter-spacing: -0.03em; margin: 0;">The SUBIN / Badge</h2>
+          <div class="name-spec">
+            <span>Name Display:</span>
+            <strong>SUBIN / (Prominent Wordmark)</strong>
+          </div>
+          <p class="concept-desc">
+            A hybrid wordmark-emblem. Center stage showcases an architectural S/G kinetic core with a signature electric teal slash <strong></strong>, anchored by a prominent, bold typographic ribbon reading <strong>SUBIN /</strong>.
+          </p>
+          <div class="hero-preview">
+            <img src="/assets/candidates/cand4.png" alt="Option 4 Hero Preview" />
+          </div>
+          <ul class="feature-list">
+            <li>Direct 'SUBIN /' brand signature</li>
+            <li>Interlinked S/G kinetic node</li>
+            <li>High brand recognition on dark/light themes</li>
+          </ul>
+          <div>
+            <small style="color: var(--subtle); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">In Website Header</small>
+            <div class="header-mockup">
+              <img src="/assets/candidates/cand4.svg" alt="" />
+              <span>Subin George<span style="color: var(--accent);">/</span></span>
+            </div>
+          </div>
+          <div>
+            <small style="color: var(--subtle); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">In Browser Tab</small>
+            <div class="tab-mockup">
+              <img src="/assets/candidates/cand4.svg" alt="" />
+              <span>Subin George — PyTorch & ML Infrastructure</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="concept-card">
+          <span class="badge-tag">Option 5 · Dual-Monogram Plaque</span>
+          <h2 style="font-size: 1.3rem; letter-spacing: -0.03em; margin: 0;">The Precision Plaque SG</h2>
+          <div class="name-spec">
+            <span>Name Display:</span>
+            <strong>S / G + SUBIN GEORGE Plaque</strong>
+          </div>
+          <p class="concept-desc">
+            Clean, balanced, and authoritative. Features a bold white <strong>S</strong> and gradient teal <strong>G</strong> separated by the signature forward slash <strong></strong>, sitting above an architectural titanium plaque reading <strong>SUBIN GEORGE</strong>.
+          </p>
+          <div class="hero-preview">
+            <img src="/assets/candidates/cand5.png" alt="Option 5 Hero Preview" />
+          </div>
+          <ul class="feature-list">
+            <li>Dual S and G separated by signature slash /</li>
+            <li>Solid lower plaque with 'SUBIN GEORGE'</li>
+            <li>Balanced square composition with high clarity</li>
+          </ul>
+          <div>
+            <small style="color: var(--subtle); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">In Website Header</small>
+            <div class="header-mockup">
+              <img src="/assets/candidates/cand5.svg" alt="" />
+              <span>Subin George<span style="color: var(--accent);">/</span></span>
+            </div>
+          </div>
+          <div>
+            <small style="color: var(--subtle); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.5rem;">In Browser Tab</small>
+            <div class="tab-mockup">
+              <img src="/assets/candidates/cand5.svg" alt="" />
               <span>Subin George — PyTorch & ML Infrastructure</span>
             </div>
           </div>
         </article>
       </div>
 
-      <footer style="border-top: 1px solid var(--line); padding-top: 2rem; color: var(--subtle); font-size: 0.82rem; display: flex; justify-content: space-between; align-items: center;">
-        <span>Concept A is deployed live across all pages & tab icons.</span>
+      <footer style="border-top: 1px solid var(--line); padding-top: 2rem; color: var(--subtle); font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center;">
+        <span>Review the options and tell me which one you like best (or if you want to combine elements).</span>
         <a href="/portfolio/" style="color: var(--accent); font-weight: 700;">Back to Portfolio ↗</a>
       </footer>
     </div>
