@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="An engineering look at operating vLLM in production: KV-cache capacity cliffs, continuous batching trade-offs, and request provenance."
+    />
+    <meta name="author" content="Subin George Malana" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0a1020" />
+    <link rel="canonical" href="https://subinz1.github.io/field-notes/vllm-production-serving/" />
+    <link rel="icon" href="../../assets/subin-mark.svg" type="image/svg+xml" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://subinz1.github.io/field-notes/vllm-production-serving/" />
+    <meta property="og:title" content="Inference Serving is an Operational Contract — a vLLM field note" />
+    <meta
+      property="og:description"
+      content="Moving beyond the first-token lab: why KV cache dynamics, continuous batching, and admission budgets govern production LLM serving."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Inference Serving is an Operational Contract — a vLLM field note" />
+    <meta
+      name="twitter:description"
+      content="A systems look at operating vLLM, KV cache capacity, and continuous batching under real production constraints."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Inference Serving is an Operational Contract: a vLLM field note",
+        "description": "An engineering look at operating vLLM in production: KV-cache capacity cliffs, continuous batching trade-offs, and request provenance.",
+        "author": {
+          "@type": "Person",
+          "name": "Subin George Malana",
+          "alternateName": "Subin George",
+          "url": "https://subinz1.github.io/"
+        },
+        "mainEntityOfPage": "https://subinz1.github.io/field-notes/vllm-production-serving/",
+        "about": ["vLLM", "LLM inference", "PagedAttention", "KV cache", "ML infrastructure"]
+      }
+    </script>
+    <title>Inference Serving is an Operational Contract — a vLLM field note</title>
+    <link rel="stylesheet" href="../../styles.css" />
+    <script src="article.js" defer></script>
+  </head>
+  <body class="article-page">
+    <a class="skip-link" href="#article">Skip to article</a>
+    <div class="page-glow glow-one" aria-hidden="true"></div>
+    <div class="page-glow glow-two" aria-hidden="true"></div>
+
+    <header class="site-header" data-header>
+      <a class="brand" href="../../" aria-label="Subin George Malana home">
+        <img class="brand-mark" src="../../assets/subin-mark.svg" alt="" width="32" height="32" />
+        <span class="brand-word">SUBIN</span><span class="brand-slash">/</span>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="sr-only">Open navigation</span><span></span><span></span>
+      </button>
+      <nav id="site-nav" class="site-nav" aria-label="Article navigation">
+        <a href="../../#work">Portfolio</a>
+        <a href="../../#recognition">Recognition</a>
+        <a href="../">Field notes</a>
+        <a href="https://github.com/subinz1/vllm-reference-guide" target="_blank" rel="noreferrer">vLLM Guide ↗</a>
+        <a href="https://github.com/subinz1/vllm" target="_blank" rel="noreferrer">vLLM Fork ↗</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">
+        <span aria-hidden="true">◐</span>
+      </button>
+    </header>
+
+    <main id="article">
+      <header class="article-hero article-shell">
+        <p class="eyebrow">Field note / LLM Inference Serving</p>
+        <p class="article-context">vLLM · PagedAttention · KV cache economics · production serving</p>
+        <h1>Inference serving is an operational contract.</h1>
+        <p class="article-lede">
+          Getting an LLM to generate tokens in a notebook takes five lines of Python. Operating an
+          OpenAI-compatible vLLM server under real production traffic is an entirely different operational
+          contract: one governed by KV cache capacity cliffs, continuous batching trade-offs, and request provenance.
+        </p>
+        <div class="article-byline">
+          <span>By Subin George Malana</span>
+          <span aria-hidden="true">•</span>
+          <span>For ML platform engineers and LLM operators</span>
+        </div>
+        <ul class="tag-list article-tags" aria-label="Topics">
+          <li>vLLM</li><li>LLM Inference</li><li>KV Cache</li><li>PagedAttention</li><li>Capacity Planning</li>
+        </ul>
+      </header>
+
+      <section class="article-layout article-shell" aria-label="Article content">
+        <aside class="article-aside">
+          <p class="eyebrow">In this note</p>
+          <nav aria-label="On this page">
+            <a href="#first-token">The first-token illusion</a>
+            <a href="#kv-cache">The KV cache capacity cliff</a>
+            <a href="#continuous-batching">Continuous batching mechanics</a>
+            <a href="#preemption">Preemption and admission budgets</a>
+            <a href="#provenance">Request contracts and provenance</a>
+            <a href="#checklist">The production serving checklist</a>
+            <a href="#sources">Sources and guides</a>
+          </nav>
+        </aside>
+
+        <article class="article-prose">
+          <p class="article-intro" id="first-token">
+            Running an offline language model generation on an accelerator is straightforward. You import
+            <code>vllm.LLM</code>, pass a prompt, call <code>generate()</code>, and watch tokens stream out.
+            In isolation, memory is deterministic, concurrency is zero, and latency is bounded by the model weights.
+          </p>
+          <p class="article-intro">
+            The moment you wrap that engine in an OpenAI-compatible HTTP server and expose it to fifty concurrent
+            users, that predictability vanishes. Suddenly, prompt lengths vary by orders of magnitude, request
+            arrival times fluctuate, and the accelerator’s High Bandwidth Memory (HBM) becomes a contentious,
+            dynamic cache arena. Serving an LLM is not a code wrapper problem; it is a systems capacity contract.
+          </p>
+          <div class="article-pullquote">
+            <p>An LLM inference server does not fail because the model weights are too large. It fails when dynamic KV cache allocation collides with unbounded request concurrency.</p>
+          </div>
+
+          <section id="kv-cache">
+            <p class="eyebrow">01 / The KV cache capacity cliff</p>
+            <h2>Memory consumption is governed by tokens, not weights.</h2>
+            <p>
+              In traditional deep learning serving (such as ResNet or BERT), the model’s activations require a
+              fixed memory footprint proportional to batch size and input dimensions. In autoregressive Transformer
+              decoding, every generated token must attend to all previous tokens in its sequence. To avoid recomputing
+              attention keys and values at each forward pass, the engine caches them in the Key-Value (KV) cache.
+            </p>
+            <p>
+              The size of this cache grows linearly with context length:
+            </p>
+            <pre class="article-code"><code>KV Cache Size per Token = 2 × (n_layers) × (n_heads_kv) × (head_dim) × precision_bytes
+
+For a 70B model with Grouped-Query Attention (GQA):
+= 2 × 80 layers × 8 KV heads × 128 dim × 2 bytes (FP16)
+≈ 327.68 KB per token
+
+For 100 concurrent requests with 4,096 tokens each:
+100 × 4,096 × 327.68 KB ≈ 134.2 GB of VRAM solely for KV cache!</code></pre>
+            <p>
+              Before vLLM introduced PagedAttention, traditional frameworks allocated contiguous memory blocks based
+              on the maximum possible sequence length (e.g. 4,096 tokens). Because most requests only consumed a
+              fraction of that length, between 60% and 80% of accelerator memory was wasted due to internal and
+              external memory fragmentation.
+            </p>
+            <p>
+              PagedAttention treats KV cache memory like virtual memory pages in an operating system: tokens are stored
+              in non-contiguous physical blocks (typically 16 or 32 tokens per block). While this virtually eliminates
+              fragmentation waste, it creates a new operational reality: <em>memory exhaustion occurs dynamically at runtime.</em>
+              When the physical block pool runs dry, the server must choose between queuing incoming requests, pausing
+              decoding, or preempting active sequences.
+            </p>
+          </section>
+
+          <section id="continuous-batching">
+            <p class="eyebrow">02 / Continuous batching mechanics</p>
+            <h2>Batch size is no longer static: TTFT vs ITL trade-offs.</h2>
+            <p>
+              Traditional static batching waits for $N$ requests to arrive, batches them together, pads shorter
+              sequences to the length of the longest, and runs them to completion. If one request generates 500 tokens
+              while another finishes in 10, the short request waits idle while the accelerator continues iterating for
+              the long request, wasting compute cycles.
+            </p>
+            <p>
+              Continuous batching (or iteration-level scheduling) evaluates the batch at every single decoding step.
+              When a request emits an end-of-sequence (EOS) token, its allocated KV cache blocks are released immediately,
+              and a waiting request from the queue is admitted to the running batch without waiting for other sequences
+              to finish.
+            </p>
+            <pre class="article-code"><code>Iteration N   : [Req A: decode step 42] [Req B: decode step 11] [Req C: prefill prompt]
+Iteration N+1 : [Req A: decode step 43] [Req B: EOS -> evicted] [Req D: prefill prompt]
+Iteration N+2 : [Req A: decode step 44] [Req C: decode step 1]  [Req D: decode step 1]</code></pre>
+            <p>
+              This iteration-level flexibility introduces a fundamental operational trade-off between two metrics:
+            </p>
+            <ul>
+              <li><strong>Time-to-First-Token (TTFT)</strong>: Governed by the compute-bound <em>prefill phase</em>, which processes the full prompt matrix in parallel.</li>
+              <li><strong>Inter-Token-Latency (ITL)</strong>: Governed by the memory-bandwidth-bound <em>decode phase</em>, which reads the entire KV cache from HBM for every single generated token.</li>
+            </ul>
+            <p>
+              If an operator maximizes throughput by scheduling large prefill chunks alongside active decodes, the
+              compute-heavy prefill blocks the GPU, causing severe spikes in Inter-Token-Latency for users waiting on
+              live token streams. Production tuning requires setting deliberate chunked prefill limits
+              (<code>--max-num-batched-tokens</code>) to protect streaming responsiveness.
+            </p>
+          </section>
+
+          <section id="preemption">
+            <p class="eyebrow">03 / Preemption and admission budgets</p>
+            <h2>What happens when VRAM runs out? Preemption vs swapping.</h2>
+            <p>
+              When incoming traffic spikes and the KV cache is completely full, the engine cannot allocate
+              new blocks for sequences that are still generating. In this moment, an inference engine has two choices:
+            </p>
+            <ol>
+              <li><strong>CPU Swapping</strong>: The engine evicts allocated KV blocks across the PCIe bus to host CPU RAM, freeing GPU HBM. Once GPU memory frees up, blocks are transferred back to continue decoding. While this avoids discarding work, PCIe bandwidth constraints can slow down generation by 10x to 50x.</li>
+              <li><strong>Preemption via Recomputation</strong>: The engine aborts the active sequence, releases its blocks, and pushes the request back to the pending queue. When readmitted, it must re-prefill all generated tokens from scratch.</li>
+            </ol>
+            <p>
+              Neither behavior is acceptable in a latency-critical application. An unmonitored server under heavy load
+              will fall into a <em>preemption cascade</em>: requests get preempted, take longer to finish, consume more
+              cumulative compute, and drive queuing latency to infinity.
+            </p>
+            <p>
+              The defense is proactive <strong>Queue Admission Control</strong>. Rather than allowing unbounded requests
+              to reach the vLLM engine, edge reverse proxies (such as Envoy or custom gateway middleware) must track
+              vLLM’s Prometheus metrics—specifically <code>vllm:num_requests_waiting</code> and
+              <code>vllm:gpu_cache_usage_factor</code>. When cache usage crosses 90%, the proxy must shed load with HTTP
+              429 (Too Many Requests) or route overflow to secondary replica pools before the GPU enters preemption.
+            </p>
+          </section>
+
+          <section id="provenance">
+            <p class="eyebrow">04 / Request contracts and provenance</p>
+            <h2>An inference result needs verifiable operational inputs.</h2>
+            <p>
+              In production, debugging an incorrect LLM response is impossible without knowing the exact parameters that
+              produced it. The same prompt can produce radically different token outputs if the temperature, top_p,
+              chat template, or model revision changes silently.
+            </p>
+            <p>
+              A robust serving contract enforces strict request provenance:
+            </p>
+            <pre class="article-code"><code>POST /v1/chat/completions
+{
+  "model": "meta-llama/Llama-3.1-70B-Instruct@sha256:d8a29...",
+  "messages": [...],
+  "temperature": 0.0,
+  "seed": 42,
+  "response_format": { "type": "json_object" }
+}</code></pre>
+            <p>
+              By pinning the model revision SHA, logging the sampling seed, and binding structured output schemas
+              at the gateway, teams turn stochastic generations into reproducible, auditable operational results.
+            </p>
+          </section>
+
+          <section id="checklist">
+            <p class="eyebrow">05 / The production serving checklist</p>
+            <h2>Before opening an inference cluster to live traffic.</h2>
+            <div class="article-checklist">
+              <ul>
+                <li><strong>KV Cache Capacity Modeling</strong>: Calculate worst-case concurrency × max_tokens against available HBM after model weights and CUDA context are loaded.</li>
+                <li><strong>Chunked Prefill Enforcement</strong>: Set <code>--max-num-batched-tokens</code> to prevent long prefill requests from starving active streaming decodes.</li>
+                <li><strong>Admission Envelope</strong>: Reject or redirect traffic at the edge when <code>gpu_cache_usage_factor > 0.90</code>.</li>
+                <li><strong>Model Provenance Pinning</strong>: Pin exact model weights by revision hash, not by mutable tags.</li>
+                <li><strong>Observability Dashboards</strong>: Track TTFT, ITL (p95/p99), waiting queue depth, and preemption counts in Prometheus/Grafana.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section id="sources">
+            <p class="eyebrow">06 / Sources and references</p>
+            <h2>Where to inspect the architecture and source code.</h2>
+            <p>
+              The code and reference material for this field note are drawn directly from the hands-on 65-day curriculum
+              in the <strong><a href="https://github.com/subinz1/vllm-reference-guide" target="_blank" rel="noreferrer">vLLM Reference Guide</a></strong> repository.
+            </p>
+            <ul>
+              <li><a href="https://github.com/subinz1/vllm-reference-guide" target="_blank" rel="noreferrer">subinz1/vllm-reference-guide</a> — Complete 10-module tutorial path from first inference to production serving.</li>
+              <li><a href="https://docs.vllm.ai/" target="_blank" rel="noreferrer">vLLM Documentation</a> — Official upstream documentation on PagedAttention and engine architecture.</li>
+              <li><a href="https://arxiv.org/abs/2309.06180" target="_blank" rel="noreferrer">PagedAttention Paper (Kwon et al., 2023)</a> — Efficient memory management for large language model serving with PagedAttention.</li>
+            </ul>
+          </section>
+
+          <section class="article-callout" aria-labelledby="guide-title">
+            <p class="eyebrow">Interactive Learning Path</p>
+            <h2 id="guide-title">Explore the 65-day vLLM Reference Guide.</h2>
+            <p>
+              The repository contains 10 structured modules, 32 runnable Python helpers, KV-cache estimators,
+              batch contracts, and production deployment checklists.
+            </p>
+            <a class="button button-primary" href="https://github.com/subinz1/vllm-reference-guide" target="_blank" rel="noreferrer">
+              Open the vLLM Reference Guide repository <span aria-hidden="true">↗</span>
+            </a>
+          </section>
+        </article>
+      </section>
+    </main>
+
+    <footer class="article-footer article-shell">
+      <span>vLLM Production Serving · Field note</span>
+      <a href="../../#work">Back to selected work <span aria-hidden="true">↖</span></a>
+    </footer>
+  </body>
+</html>

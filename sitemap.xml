@@ -30,4 +30,8 @@
   <url>
     <loc>https://subinz1.github.io/field-notes/release-readiness/</loc>
   </url>
+  <url>
+    <loc>https://subinz1.github.io/field-notes/vllm-production-serving/</loc>
+  </url>
+
 </urlset>
