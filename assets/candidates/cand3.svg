@@ -1,11 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <rect width="128" height="128" rx="24" fill="#090d16"/>
-  <g transform="translate(24, 20)">
-    <circle cx="40" cy="10" r="7.5" fill="#ffffff"/>
-    <path d="M 60 26 C 52 22 40 22 30 24 C 16 26 8 36 8 48 C 8 60 18 68 32 70" 
-          fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/>
-    <path d="M 32 70 C 44 72 58 74 66 64 C 74 54 74 40 64 32 C 54 24 40 24 40 24" 
-          fill="none" stroke="#2dd4bf" stroke-width="8" stroke-linecap="round"/>
-    <line x1="42" y1="52" x2="72" y2="52" stroke="#2dd4bf" stroke-width="8" stroke-linecap="round"/>
+  <rect width="128" height="128" rx="22" fill="#0b0f17"/>
+  <g transform="translate(22, 24)">
+    <rect x="0" y="0" width="36" height="10" rx="3" fill="#ffffff"/>
+    <rect x="0" y="15" width="12" height="18" rx="3" fill="#ffffff"/>
+    <rect x="0" y="36" width="36" height="10" rx="3" fill="#ffffff"/>
+    <rect x="24" y="49" width="12" height="18" rx="3" fill="#ffffff"/>
+    <rect x="0" y="70" width="36" height="10" rx="3" fill="#ffffff"/>
+    <rect x="48" y="0" width="38" height="10" rx="3" fill="#2dd4bf"/>
+    <rect x="48" y="15" width="12" height="50" rx="3" fill="#2dd4bf"/>
+    <rect x="48" y="70" width="38" height="10" rx="3" fill="#2dd4bf"/>
+    <rect x="74" y="36" width="12" height="30" rx="3" fill="#2dd4bf"/>
+    <rect x="62" y="36" width="20" height="10" rx="3" fill="#2dd4bf"/>
   </g>
 </svg>

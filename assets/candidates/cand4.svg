@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <rect width="128" height="128" rx="24" fill="#090d16"/>
-  <g transform="translate(26, 20)">
-    <circle cx="38" cy="8" r="7" fill="#ffffff"/>
-    <line x1="38" y1="18" x2="38" y2="86" stroke="#ffffff" stroke-width="7.5" stroke-linecap="round"/>
-    <path d="M 12 28 C 12 18 24 16 38 16 C 52 16 64 22 64 32 C 64 42 50 48 38 48 C 24 48 12 54 12 66 C 12 78 24 86 38 86" 
-          fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
-    <path d="M 38 48 L 56 48 C 66 48 72 54 72 64 C 72 76 60 86 38 86" 
-          fill="none" stroke="#2dd4bf" stroke-width="7" stroke-linecap="round"/>
+  <rect width="128" height="128" rx="22" fill="#0b0f17"/>
+  <g transform="translate(18, 26)">
+    <path d="M 42 12 C 42 4 33 0 20 0 C 8 0 0 5 0 14 C 0 22 7 27 16 30 L 26 33 C 35 36 42 41 42 51 C 42 61 33 70 20 70 C 8 70 0 62 0 52" 
+          fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 92 16 C 88 5 78 0 64 0 C 46 0 38 14 38 35 C 38 56 46 70 64 70 C 80 70 92 58 92 44 L 92 35 L 64 35" 
+          fill="none" stroke="#2dd4bf" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="26" y1="33" x2="64" y2="35" stroke="#38bdf8" stroke-width="3" stroke-dasharray="2 4"/>
   </g>
 </svg>
